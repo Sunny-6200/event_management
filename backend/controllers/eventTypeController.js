@@ -36,7 +36,7 @@ exports.updateEventType = async (req, res) => {
     try {
         const eventType = await EventType.findByIdAndUpdate(req.params.id, req.body, { new: true });
         if (!eventType) {
-            return res.status(404).json({ message: 'Loại sự kiện không tồn tại' });
+            return res.status(404).json({ message: 'Event type does not exist' });
         }
         res.json(eventType);
     } catch (error) {
@@ -48,9 +48,9 @@ exports.deleteEventType = async (req, res) => {
     try {
         const eventType = await EventType.findByIdAndDelete(req.params.id);
         if (!eventType) {
-            return res.status(404).json({ message: 'Loại sự kiện không tồn tại' });
+            return res.status(404).json({ message: 'Event type does not exist' });
         }
-        res.json({ message: 'Xóa loại sự kiện thành công' });
+        res.json({ message: 'Delete loai su kien thanh cong' });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

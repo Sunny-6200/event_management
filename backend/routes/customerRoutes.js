@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 const Customer = require('../models/Customer');
 
-// Lấy danh sách khách hàng
+// Get customer list
 router.get('/', async (req, res) => {
     try {
         const customers = await Customer.find();
@@ -13,13 +13,13 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Thêm khách hàng mới
+// Add new customer
 router.post('/', async (req, res) => {
     const { customerCode, fullName, phone, email, address } = req.body;
     try {
         const existingCustomer = await Customer.findOne({ customerCode });
         if (existingCustomer) {
-            return res.status(400).json({ message: 'Mã khách hàng đã tồn tại' });
+            return res.status(400).json({ message: 'Ma khach hang da ton tai' });
         }
 
         const customer = new Customer({
@@ -37,7 +37,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-// Cập nhật thông tin khách hàng
+// Update thong tin khach hang
 router.put('/:id', async (req, res) => {
     const { id } = req.params;
     const { customerCode, fullName, phone, email, address } = req.body;
@@ -45,13 +45,13 @@ router.put('/:id', async (req, res) => {
     try {
         const customer = await Customer.findById(id);
         if (!customer) {
-            return res.status(404).json({ message: 'Khách hàng không tồn tại' });
+            return res.status(404).json({ message: 'Customer does not exist' });
         }
 
-        // Kiểm tra mã khách hàng mới có bị trùng không
+        // Check whether the new customer code is duplicated
         const existingCustomer = await Customer.findOne({ customerCode, _id: { $ne: id } });
         if (existingCustomer) {
-            return res.status(400).json({ message: 'Mã khách hàng đã tồn tại' });
+            return res.status(400).json({ message: 'Ma khach hang da ton tai' });
         }
 
         customer.customerCode = customerCode;
@@ -67,17 +67,17 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-// Xóa khách hàng
+// Delete khach hang
 router.delete('/:id', async (req, res) => {
     const { id } = req.params;
     try {
         const customer = await Customer.findById(id);
         if (!customer) {
-            return res.status(404).json({ message: 'Khách hàng không tồn tại' });
+            return res.status(404).json({ message: 'Customer does not exist' });
         }
 
         await customer.deleteOne();
-        res.json({ message: 'Xóa khách hàng thành công' });
+        res.json({ message: 'Delete khach hang thanh cong' });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

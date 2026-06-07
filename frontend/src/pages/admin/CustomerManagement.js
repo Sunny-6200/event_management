@@ -19,12 +19,12 @@ function CustomerManagement() {
     const [editFormData, setEditFormData] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [error, setError] = useState('');
-    const [currentPage, setCurrentPage] = useState(1); // Trang hiện tại
-    const [totalPages, setTotalPages] = useState(1); // Tổng số trang
-    const [totalUsers, setTotalUsers] = useState(0); // Tổng số người dùng
-    const limit = 6; // Số lượng người dùng trên mỗi trang
+    const [currentPage, setCurrentPage] = useState(1); // Current page
+    const [totalPages, setTotalPages] = useState(1); // Total pages
+    const [totalUsers, setTotalUsers] = useState(0); // Total Users
+    const limit = 6; // So luong nguoi dung tren moi trang
 
-    // Lấy danh sách khách hàng với phân trang
+    // Get customer list voi phan trang
     const fetchUsers = async (page = 1) => {
         try {
             const response = await axios.get(
@@ -41,15 +41,15 @@ function CustomerManagement() {
             setTotalUsers(response.data.totalUsers || 0);
         } catch (error) {
             console.error(error);
-            toast.error('Lấy danh sách khách hàng thất bại');
+            toast.error('Get customer list that bai');
         }
     };
 
     useEffect(() => {
         fetchUsers(currentPage);
-    }, [currentPage]); // Gọi lại fetchUsers khi currentPage thay đổi
+    }, [currentPage]); // Goi lai fetchUsers khi currentPage thay doi
 
-    // Thêm tài khoản khách hàng mới
+    // Add tai khoan khach hang moi
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
@@ -58,7 +58,7 @@ function CustomerManagement() {
                 'http://localhost:5000/api/users',
                 {
                     ...formData,
-                    role: 'customer', // Đảm bảo vai trò là customer
+                    role: 'customer', // Dam bao vai tro la customer
                 },
                 {
                     headers: {
@@ -68,21 +68,21 @@ function CustomerManagement() {
             );
             setUsers([...users, response.data]);
             setFormData({ username: '', email: '', password: '', fullName: '', phone: '', address: '' });
-            toast.success('Thêm tài khoản khách hàng thành công!');
-            fetchUsers(currentPage); // Làm mới danh sách sau khi thêm
+            toast.success('Add tai khoan khach hang thanh cong!');
+            fetchUsers(currentPage); // Refresh danh sach sau khi them
         } catch (error) {
-            setError(error.response?.data?.message || 'Thêm tài khoản khách hàng thất bại');
-            toast.error(error.response?.data?.message || 'Thêm tài khoản khách hàng thất bại');
+            setError(error.response?.data?.message || 'Add tai khoan khach hang that bai');
+            toast.error(error.response?.data?.message || 'Add tai khoan khach hang that bai');
         }
     };
 
-    // Mở modal chỉnh sửa
+    // Mo modal chinh sua
     const handleEdit = (user) => {
         setEditFormData(user);
         setShowModal(true);
     };
 
-    // Cập nhật thông tin khách hàng
+    // Update thong tin khach hang
     const handleUpdate = async (e) => {
         e.preventDefault();
         setError('');
@@ -102,17 +102,17 @@ function CustomerManagement() {
                 )
             );
             setShowModal(false);
-            toast.success('Cập nhật thông tin khách hàng thành công!');
-            fetchUsers(currentPage); // Làm mới danh sách sau khi cập nhật
+            toast.success('Update thong tin khach hang thanh cong!');
+            fetchUsers(currentPage); // Refresh danh sach sau khi cap nhat
         } catch (error) {
-            setError(error.response?.data?.message || 'Cập nhật thông tin khách hàng thất bại');
-            toast.error(error.response?.data?.message || 'Cập nhật thông tin khách hàng thất bại');
+            setError(error.response?.data?.message || 'Update thong tin khach hang that bai');
+            toast.error(error.response?.data?.message || 'Update thong tin khach hang that bai');
         }
     };
 
-    // Xóa tài khoản khách hàng
+    // Delete tai khoan khach hang
     const handleDelete = async (id) => {
-        if (window.confirm('Bạn có chắc chắn muốn xóa tài khoản khách hàng này?')) {
+        if (window.confirm('Ban co chac chan muon xoa tai khoan khach hang nay?')) {
             try {
                 await axios.delete(`http://localhost:5000/api/users/${id}`, {
                     headers: {
@@ -120,19 +120,19 @@ function CustomerManagement() {
                     },
                 });
                 setUsers(users.filter((user) => user._id !== id));
-                toast.success('Xóa tài khoản khách hàng thành công!');
-                fetchUsers(currentPage); // Làm mới danh sách sau khi xóa
+                toast.success('Delete tai khoan khach hang thanh cong!');
+                fetchUsers(currentPage); // Refresh danh sach sau khi xoa
             } catch (error) {
-                toast.error(error.response?.data?.message || 'Xóa tài khoản khách hàng thất bại');
+                toast.error(error.response?.data?.message || 'Delete tai khoan khach hang that bai');
             }
         }
     };
 
-    // Hàm chuyển trang
+    // Ham chuyen trang
     const handlePageChange = (pageNumber) => {
         if (pageNumber >= 1 && pageNumber <= totalPages) {
             setCurrentPage(pageNumber);
-            window.scrollTo(0, 0); // Cuộn lên đầu trang khi chuyển trang
+            window.scrollTo(0, 0); // Cuon len dau trang khi chuyen trang
         }
     };
 
@@ -141,7 +141,7 @@ function CustomerManagement() {
             <ToastContainer />
             <Row>
                 <Col md={12}>
-                    <h1 className="mb-4">Quản lý khách hàng</h1>
+                    <h1 className="mb-4">Customer Management</h1>
                     <Card className="admin-card mb-4">
                         <Card.Body>
                             {error && (
@@ -153,10 +153,10 @@ function CustomerManagement() {
                                 <Row className="align-items-end">
                                     <Col md={3}>
                                         <Form.Group>
-                                            <Form.Label>Tên người dùng</Form.Label>
+                                            <Form.Label>Username</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Tên người dùng"
+                                                placeholder="Username"
                                                 value={formData.username}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, username: e.target.value })
@@ -181,10 +181,10 @@ function CustomerManagement() {
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Mật khẩu</Form.Label>
+                                            <Form.Label>Password</Form.Label>
                                             <Form.Control
                                                 type="password"
-                                                placeholder="Mật khẩu"
+                                                placeholder="Password"
                                                 value={formData.password}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, password: e.target.value })
@@ -195,10 +195,10 @@ function CustomerManagement() {
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Họ và tên</Form.Label>
+                                            <Form.Label>Full Name</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Họ và tên (tùy chọn)"
+                                                placeholder="Full Name (tuy chon)"
                                                 value={formData.fullName}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, fullName: e.target.value })
@@ -208,17 +208,17 @@ function CustomerManagement() {
                                     </Col>
                                     <Col md={2}>
                                         <Button type="submit" variant="primary" className="w-100">
-                                            Thêm khách hàng
+                                            Add khach hang
                                         </Button>
                                     </Col>
                                 </Row>
                                 <Row className="mt-3">
                                     <Col md={3}>
                                         <Form.Group>
-                                            <Form.Label>Số điện thoại</Form.Label>
+                                            <Form.Label>Phone Number</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Số điện thoại (tùy chọn)"
+                                                placeholder="Phone Number (tuy chon)"
                                                 value={formData.phone}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, phone: e.target.value })
@@ -228,10 +228,10 @@ function CustomerManagement() {
                                     </Col>
                                     <Col md={9}>
                                         <Form.Group>
-                                            <Form.Label>Địa chỉ</Form.Label>
+                                            <Form.Label>Address</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Địa chỉ (tùy chọn)"
+                                                placeholder="Address (tuy chon)"
                                                 value={formData.address}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, address: e.target.value })
@@ -248,13 +248,13 @@ function CustomerManagement() {
                             <Table striped bordered hover responsive>
                                 <thead>
                                     <tr>
-                                        <th>Tên người dùng</th>
-                                        <th>Họ và tên</th>
+                                        <th>Username</th>
+                                        <th>Full Name</th>
                                         <th>Email</th>
-                                        <th>Số điện thoại</th>
-                                        <th>Địa chỉ</th>
-                                        <th>Vai trò</th>
-                                        <th>Hành động</th>
+                                        <th>Phone Number</th>
+                                        <th>Address</th>
+                                        <th>Role</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -273,14 +273,14 @@ function CustomerManagement() {
                                                     className="me-2"
                                                     onClick={() => handleEdit(user)}
                                                 >
-                                                    Sửa
+                                                    Edit
                                                 </Button>
                                                 <Button
                                                     variant="outline-danger"
                                                     size="sm"
                                                     onClick={() => handleDelete(user._id)}
                                                 >
-                                                    Xóa
+                                                    Delete
                                                 </Button>
                                             </td>
                                         </tr>
@@ -288,12 +288,12 @@ function CustomerManagement() {
                                 </tbody>
                             </Table>
 
-                            {/* Phân trang */}
+                            {/* Phan trang */}
                             {totalUsers > 0 && (
                                 <Row className="mt-4">
                                     <Col className="d-flex justify-content-between align-items-center">
                                         <div>
-                                            Tổng số khách hàng: {totalUsers}
+                                            Total customers: {totalUsers}
                                         </div>
                                         <Pagination>
                                             <Pagination.First
@@ -331,10 +331,10 @@ function CustomerManagement() {
                 </Col>
             </Row>
 
-            {/* Modal chỉnh sửa khách hàng */}
+            {/* Modal chinh sua khach hang */}
             <Modal show={showModal} onHide={() => setShowModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Chỉnh sửa thông tin khách hàng</Modal.Title>
+                    <Modal.Title>Edit Information khach hang</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {error && (
@@ -345,7 +345,7 @@ function CustomerManagement() {
                     {editFormData && (
                         <Form onSubmit={handleUpdate}>
                             <Form.Group className="mb-3">
-                                <Form.Label>Tên người dùng</Form.Label>
+                                <Form.Label>Username</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.username}
@@ -356,7 +356,7 @@ function CustomerManagement() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Họ và tên</Form.Label>
+                                <Form.Label>Full Name</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.fullName || ''}
@@ -377,7 +377,7 @@ function CustomerManagement() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Số điện thoại</Form.Label>
+                                <Form.Label>Phone Number</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.phone || ''}
@@ -387,7 +387,7 @@ function CustomerManagement() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Địa chỉ</Form.Label>
+                                <Form.Label>Address</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.address || ''}
@@ -397,7 +397,7 @@ function CustomerManagement() {
                                 />
                             </Form.Group>
                             <Button variant="primary" type="submit">
-                                Lưu thay đổi
+                                Save Changes
                             </Button>
                         </Form>
                     )}

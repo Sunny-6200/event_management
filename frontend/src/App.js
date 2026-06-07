@@ -27,11 +27,11 @@ import AddBlog from './pages/admin/AddBlog';
 import EditBlog from './pages/admin/EditBlog';
 import TestQuill from './pages/admin/TestQuill';
 import BookingForm from './pages/client/BookingForm';
-import AdminBookings from './pages/admin/Bookings'; // Thêm import
-import AdminContacts from './pages/admin/Contacts'; // Thêm import
-import AdminAnalytics from './pages/admin/Analytics'; // Thêm import
-import AdminSettings from './pages/admin/Settings'; // Thêm import
-import AdminProfile from './pages/admin/Profile'; // Thêm import
+import AdminBookings from './pages/admin/Bookings'; // Add import
+import AdminContacts from './pages/admin/Contacts'; // Add import
+import AdminAnalytics from './pages/admin/Analytics'; // Add import
+import AdminSettings from './pages/admin/Settings'; // Add import
+import AdminProfile from './pages/admin/Profile'; // Add import
 
 // Suppress React Router v7 warnings in a v6 project
 const originalWarn = console.warn;
@@ -50,7 +50,7 @@ function App() {
     return (
         <Router>
             <Routes>
-                {/* Các route cho client */}
+                {/* Client routes */}
                 <Route
                     element={
                         <>
@@ -81,7 +81,7 @@ function App() {
                     <Route path="/booking" element={<BookingForm />} />
                 </Route>
 
-                {/* Các route cho admin */}
+                {/* Admin routes */}
                 <Route
                     path="/admin"
                     element={
@@ -105,7 +105,7 @@ function App() {
                     <Route path="profile" element={<AdminProfile />} />
                 </Route>
 
-                {/* Route thử nghiệm không dùng AdminLayout */}
+                {/* Test route without AdminLayout */}
                 <Route path="/test-quill" element={<TestQuill />} />
             </Routes>
         </Router>

@@ -23,13 +23,13 @@ function AdminProfile() {
 
     const [error, setError] = useState('');
 
-    // Lấy thông tin admin hiện tại
+    // Load current admin information
     const fetchProfile = async () => {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
-                setError('Vui lòng đăng nhập để xem hồ sơ');
-                toast.error('Vui lòng đăng nhập để xem hồ sơ');
+                setError('Please log in to view your profile');
+                toast.error('Please log in to view your profile');
                 navigate('/login');
                 return;
             }
@@ -42,9 +42,9 @@ function AdminProfile() {
 
             setProfile(response.data);
         } catch (error) {
-            console.error('Lỗi khi lấy thông tin hồ sơ:', error);
-            setError(error.response?.data?.message || 'Lấy thông tin hồ sơ thất bại');
-            toast.error(error.response?.data?.message || 'Lấy thông tin hồ sơ thất bại');
+            console.error('Error while loading profile information:', error);
+            setError(error.response?.data?.message || 'Failed to load profile information');
+            toast.error(error.response?.data?.message || 'Failed to load profile information');
             if (error.response?.status === 401) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
@@ -62,18 +62,18 @@ function AdminProfile() {
         fetchProfile();
     }, []);
 
-    // Validation phía frontend
+    // Frontend validation
     const validateProfile = () => {
         if (!profile.username || profile.username.length < 3) {
-            setError('Tên người dùng phải có ít nhất 3 ký tự');
+            setError('Username phai co it nhat 3 ky tu');
             return false;
         }
         if (!profile.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
-            setError('Email không hợp lệ');
+            setError('Invalid email');
             return false;
         }
         if (profile.phone && !/^(0[1-9][0-9]{8,9})$/.test(profile.phone)) {
-            setError('Số điện thoại không hợp lệ');
+            setError('Phone Number khong hop le');
             return false;
         }
         return true;
@@ -81,21 +81,21 @@ function AdminProfile() {
 
     const validatePassword = () => {
         if (!password.oldPassword || !password.newPassword || !password.confirmPassword) {
-            setError('Vui lòng điền đầy đủ các trường');
+            setError('Please fill in all required fields');
             return false;
         }
         if (password.newPassword !== password.confirmPassword) {
-            setError('Mật khẩu xác nhận không khớp!');
+            setError('Password confirmation does not match!');
             return false;
         }
         if (password.newPassword.length < 6) {
-            setError('Mật khẩu mới phải có ít nhất 6 ký tự');
+            setError('New Password phai co it nhat 6 ky tu');
             return false;
         }
         return true;
     };
 
-    // Cập nhật thông tin cá nhân
+    // Update thong tin ca nhan
     const handleSaveProfile = async () => {
         if (!validateProfile()) {
             toast.error(error);
@@ -105,8 +105,8 @@ function AdminProfile() {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
-                setError('Vui lòng đăng nhập để cập nhật hồ sơ');
-                toast.error('Vui lòng đăng nhập để cập nhật hồ sơ');
+                setError('Please log in to update your profile');
+                toast.error('Please log in to update your profile');
                 navigate('/login');
                 return;
             }
@@ -118,19 +118,19 @@ function AdminProfile() {
             });
 
             setProfile(response.data);
-            toast.success('Hồ sơ đã được cập nhật!');
+            toast.success('Profile da duoc cap nhat!');
             setError('');
 
-            // Cập nhật thông tin user trong localStorage
+            // Update thong tin user trong localStorage
             localStorage.setItem('user', JSON.stringify({
                 id: response.data._id,
                 email: response.data.email,
                 role: response.data.role,
             }));
         } catch (error) {
-            console.error('Lỗi khi cập nhật hồ sơ:', error);
-            setError(error.response?.data?.message || 'Cập nhật hồ sơ thất bại');
-            toast.error(error.response?.data?.message || 'Cập nhật hồ sơ thất bại');
+            console.error('Error while updating profile:', error);
+            setError(error.response?.data?.message || 'Update ho so that bai');
+            toast.error(error.response?.data?.message || 'Update ho so that bai');
             if (error.response?.status === 401) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
@@ -139,7 +139,7 @@ function AdminProfile() {
         }
     };
 
-    // Đổi mật khẩu
+    // Change Password
     const handleChangePassword = async () => {
         if (!validatePassword()) {
             toast.error(error);
@@ -149,8 +149,8 @@ function AdminProfile() {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
-                setError('Vui lòng đăng nhập để đổi mật khẩu');
-                toast.error('Vui lòng đăng nhập để đổi mật khẩu');
+                setError('Please log in to change your password');
+                toast.error('Please log in to change your password');
                 navigate('/login');
                 return;
             }
@@ -162,12 +162,12 @@ function AdminProfile() {
             });
 
             setPassword({ oldPassword: '', newPassword: '', confirmPassword: '' });
-            toast.success('Mật khẩu đã được thay đổi!');
+            toast.success('Password has been changed!');
             setError('');
         } catch (error) {
-            console.error('Lỗi khi đổi mật khẩu:', error);
-            setError(error.response?.data?.message || 'Đổi mật khẩu thất bại');
-            toast.error(error.response?.data?.message || 'Đổi mật khẩu thất bại');
+            console.error('Error while changing password:', error);
+            setError(error.response?.data?.message || 'Change Password that bai');
+            toast.error(error.response?.data?.message || 'Change Password that bai');
             if (error.response?.status === 401) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
@@ -179,16 +179,16 @@ function AdminProfile() {
     return (
         <Container>
             <ToastContainer />
-            <h2 className="mb-4">Hồ sơ Admin</h2>
+            <h2 className="mb-4">Admin Profile</h2>
             {error && (
                 <div className="alert alert-danger" role="alert">
                     {error}
                 </div>
             )}
-            <h4>Thông tin cá nhân</h4>
+            <h4>Personal Information</h4>
             <Form className="admin-form mb-5">
                 <Form.Group className="mb-3">
-                    <Form.Label>Tên người dùng</Form.Label>
+                    <Form.Label>Username</Form.Label>
                     <Form.Control
                         type="text"
                         value={profile.username}
@@ -196,7 +196,7 @@ function AdminProfile() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Họ và tên</Form.Label>
+                    <Form.Label>Full Name</Form.Label>
                     <Form.Control
                         type="text"
                         value={profile.fullName || ''}
@@ -212,7 +212,7 @@ function AdminProfile() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Số điện thoại</Form.Label>
+                    <Form.Label>Phone Number</Form.Label>
                     <Form.Control
                         type="text"
                         value={profile.phone || ''}
@@ -220,7 +220,7 @@ function AdminProfile() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Địa chỉ</Form.Label>
+                    <Form.Label>Address</Form.Label>
                     <Form.Control
                         type="text"
                         value={profile.address || ''}
@@ -228,14 +228,14 @@ function AdminProfile() {
                     />
                 </Form.Group>
                 <Button variant="primary" onClick={handleSaveProfile}>
-                    Lưu thông tin
+                    Save Information
                 </Button>
             </Form>
 
-            <h4>Đổi mật khẩu</h4>
+            <h4>Change Password</h4>
             <Form className="admin-form">
                 <Form.Group className="mb-3">
-                    <Form.Label>Mật khẩu cũ</Form.Label>
+                    <Form.Label>Old Password</Form.Label>
                     <Form.Control
                         type="password"
                         value={password.oldPassword}
@@ -244,7 +244,7 @@ function AdminProfile() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Mật khẩu mới</Form.Label>
+                    <Form.Label>New Password</Form.Label>
                     <Form.Control
                         type="password"
                         value={password.newPassword}
@@ -253,7 +253,7 @@ function AdminProfile() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Xác nhận mật khẩu mới</Form.Label>
+                    <Form.Label>Confirm New Password</Form.Label>
                     <Form.Control
                         type="password"
                         value={password.confirmPassword}
@@ -262,7 +262,7 @@ function AdminProfile() {
                     />
                 </Form.Group>
                 <Button variant="primary" onClick={handleChangePassword}>
-                    Đổi mật khẩu
+                    Change Password
                 </Button>
             </Form>
         </Container>

@@ -41,7 +41,7 @@ The **Event Management System** is a full-stack application developed using the 
 - 📬 **Contact Management** (View and delete inquiries)
 - 📊 **Analytics Dashboard** (View event and booking statistics)
 - ⚙️ **System Settings** (Update site info like name, email, phone, logo)
-- 🌗 **Dark and Light Theme** (Modern UI with theme toggle)
+- 🌗 **Dark and Light Adde** (Modern UI with theme toggle)
 - 📱 **Fully Mobile-Responsive Design**
 
 # 🌐 Server Setup
@@ -122,6 +122,6 @@ No additional environment variables are required for the admin dashboard.
 
 ## For Support, Contact:
 - 📧 **Email**: `<xoandev163.com>` (e.g., xoandev163@gmail.com)
-- 🌐 **GitHub**: `https://github.com/<NguyenNhatHuynh>`
+- 🌐 **GitHub**: `https://github.com/<NguyenNhatCancelnh>`
 
 (Status Project : Done Version 1)

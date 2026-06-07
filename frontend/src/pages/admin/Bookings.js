@@ -10,11 +10,11 @@ const Bookings = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalBookings, setTotalBookings] = useState(0);
-    const limit = 5; // Số đặt lịch trên mỗi trang
-    const [rejectReason, setRejectReason] = useState(''); // State để lưu lý do từ chối
-    const [showRejectInput, setShowRejectInput] = useState(null); // State để hiển thị input lý do từ chối
+    const limit = 5; // So dat lich tren moi trang
+    const [rejectReason, setRejectReason] = useState(''); // State de luu ly do tu choi
+    const [showRejectInput, setShowRejectInput] = useState(null); // State de hien thi input ly do tu choi
 
-    // Lấy danh sách đặt lịch với phân trang
+    // Get bookings with pagination
     const fetchBookings = async (page = 1) => {
         try {
             const token = localStorage.getItem('token');
@@ -28,8 +28,8 @@ const Bookings = () => {
             setTotalPages(response.data.totalPages || 1);
             setTotalBookings(response.data.totalBookings || 0);
         } catch (error) {
-            console.error('Lỗi khi lấy danh sách đặt lịch:', error);
-            toast.error('Lỗi khi lấy danh sách đặt lịch!');
+            console.error('Error while lay danh sach dat lich:', error);
+            toast.error('Error while lay danh sach dat lich!');
             setBookings([]);
             setTotalPages(1);
             setTotalBookings(0);
@@ -40,9 +40,9 @@ const Bookings = () => {
         fetchBookings(currentPage);
     }, [currentPage]);
 
-    // Xử lý phê duyệt đặt lịch
+    // Handle booking approval
     const handleApprove = async (id) => {
-        const confirmApprove = window.confirm('Bạn có chắc chắn muốn phê duyệt đặt lịch này?');
+        const confirmApprove = window.confirm('Ban co chac chan muon phe duyet dat lich nay?');
         if (!confirmApprove) return;
 
         try {
@@ -59,18 +59,18 @@ const Bookings = () => {
             setBookings(bookings.map((booking) =>
                 booking._id === id ? response.data : booking
             ));
-            toast.success('Đã phê duyệt đặt lịch!');
-            fetchBookings(currentPage); // Làm mới danh sách sau khi phê duyệt
+            toast.success('Approved dat lich!');
+            fetchBookings(currentPage); // Refresh danh sach sau khi phe duyet
         } catch (error) {
-            console.error('Lỗi khi phê duyệt:', error);
-            toast.error('Lỗi khi phê duyệt: ' + error.response.data.message);
+            console.error('Error while phe duyet:', error);
+            toast.error('Error while phe duyet: ' + error.response.data.message);
         }
     };
 
-    // Xử lý từ chối đặt lịch
+    // Handle booking rejection
     const handleReject = async (id) => {
         if (!rejectReason) {
-            toast.warn('Vui lòng nhập lý do từ chối!');
+            toast.warn('Please enter a rejection reason!');
             return;
         }
 
@@ -88,37 +88,37 @@ const Bookings = () => {
             setBookings(bookings.map((booking) =>
                 booking._id === id ? response.data : booking
             ));
-            setRejectReason(''); // Reset lý do từ chối
-            setShowRejectInput(null); // Ẩn input lý do từ chối
-            toast.success('Đã từ chối đặt lịch!');
-            fetchBookings(currentPage); // Làm mới danh sách sau khi từ chối
+            setRejectReason(''); // Reset ly do tu choi
+            setShowRejectInput(null); // An input ly do tu choi
+            toast.success('Da tu choi dat lich!');
+            fetchBookings(currentPage); // Refresh danh sach sau khi tu choi
         } catch (error) {
-            console.error('Lỗi khi từ chối:', error);
-            toast.error('Lỗi khi từ chối: ' + error.response.data.message);
+            console.error('Error while tu choi:', error);
+            toast.error('Error while tu choi: ' + error.response.data.message);
         }
     };
 
-    // Xử lý chuyển trang
+    // Handle pagination
     const handlePageChange = (pageNumber) => {
         if (pageNumber >= 1 && pageNumber <= totalPages) {
             setCurrentPage(pageNumber);
-            window.scrollTo(0, 0); // Cuộn lên đầu trang khi chuyển trang
+            window.scrollTo(0, 0); // Cuon len dau trang khi chuyen trang
         }
     };
 
     return (
         <Container className="my-4">
-            <h2 className="mb-4 text-center">Quản lý đặt lịch</h2>
+            <h2 className="mb-4 text-center">Booking Management</h2>
             <Table striped bordered hover responsive className="shadow-sm">
                 <thead className="table-primary">
                     <tr>
                         <th>ID</th>
-                        <th>Khách hàng</th>
-                        <th>Loại sự kiện</th>
-                        <th>Ngày tổ chức</th>
-                        <th>Trạng thái</th>
-                        <th>Lý do từ chối</th>
-                        <th>Hành động</th>
+                        <th>Customer</th>
+                        <th>Loai su kien</th>
+                        <th>Event Date</th>
+                        <th>Status</th>
+                        <th>Ly do tu choi</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -132,14 +132,14 @@ const Bookings = () => {
                                 <td>
                                     {booking.status === 'Pending' && (
                                         <Badge bg="warning" text="dark">
-                                            Đang chờ
+                                            Pending
                                         </Badge>
                                     )}
                                     {booking.status === 'Approved' && (
-                                        <Badge bg="success">Đã phê duyệt</Badge>
+                                        <Badge bg="success">Approved</Badge>
                                     )}
                                     {booking.status === 'Rejected' && (
-                                        <Badge bg="danger">Đã từ chối</Badge>
+                                        <Badge bg="danger">Da tu choi</Badge>
                                     )}
                                 </td>
                                 <td>
@@ -156,13 +156,13 @@ const Bookings = () => {
                                                 className="me-2"
                                                 onClick={() => handleApprove(booking._id)}
                                             >
-                                                Phê duyệt
+                                                Approve
                                             </Button>
                                             {showRejectInput === booking._id ? (
                                                 <div className="d-flex align-items-center">
                                                     <Form.Control
                                                         type="text"
-                                                        placeholder="Nhập lý do từ chối"
+                                                        placeholder="Nhap ly do tu choi"
                                                         value={rejectReason}
                                                         onChange={(e) =>
                                                             setRejectReason(e.target.value)
@@ -175,7 +175,7 @@ const Bookings = () => {
                                                         size="sm"
                                                         onClick={() => handleReject(booking._id)}
                                                     >
-                                                        Xác nhận từ chối
+                                                        Xac nhan tu choi
                                                     </Button>
                                                     <Button
                                                         variant="secondary"
@@ -186,7 +186,7 @@ const Bookings = () => {
                                                             setRejectReason('');
                                                         }}
                                                     >
-                                                        Hủy
+                                                        Cancel
                                                     </Button>
                                                 </div>
                                             ) : (
@@ -197,7 +197,7 @@ const Bookings = () => {
                                                         setShowRejectInput(booking._id)
                                                     }
                                                 >
-                                                    Từ chối
+                                                    Reject
                                                 </Button>
                                             )}
                                         </div>
@@ -208,7 +208,7 @@ const Bookings = () => {
                     ) : (
                         <tr>
                             <td colSpan="7" className="text-center">
-                                Không có đặt lịch nào.
+                                No bookings found.
                             </td>
                         </tr>
                     )}
@@ -219,7 +219,7 @@ const Bookings = () => {
                 <Row className="mt-4">
                     <Col className="d-flex justify-content-between align-items-center">
                         <div>
-                            Tổng số đặt lịch: {totalBookings}
+                            Total Bookings: {totalBookings}
                         </div>
                         <Pagination>
                             <Pagination.First

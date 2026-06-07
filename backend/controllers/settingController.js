@@ -2,7 +2,7 @@ const Setting = require('../models/Setting');
 const multer = require('multer');
 const path = require('path');
 
-// Cấu hình multer để lưu file
+// Configure multer for file storage
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, 'uploads/');
@@ -21,7 +21,7 @@ const upload = multer({
         if (extname && mimetype) {
             return cb(null, true);
         } else {
-            cb(new Error('Chỉ chấp nhận file ảnh (jpeg, jpg, png)!'));
+            cb(new Error('Only image files are accepted (jpeg, jpg, png)!'));
         }
     },
 }).single('logo');
@@ -30,7 +30,7 @@ exports.getSettings = async (req, res) => {
     try {
         const settings = await Setting.findOne();
         if (!settings) {
-            return res.status(404).json({ message: 'Không tìm thấy cài đặt' });
+            return res.status(404).json({ message: 'Settings not found' });
         }
         res.json(settings);
     } catch (error) {

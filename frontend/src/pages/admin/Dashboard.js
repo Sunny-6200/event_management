@@ -22,7 +22,7 @@ function AdminDashboard() {
         labels: [],
         datasets: [
             {
-                label: 'Số lượng sự kiện',
+                label: 'Number of Events',
                 data: [],
                 backgroundColor: 'rgba(107, 72, 255, 0.6)',
                 borderColor: 'rgba(107, 72, 255, 1)',
@@ -31,7 +31,7 @@ function AdminDashboard() {
         ],
     });
 
-    // Lấy dữ liệu từ API tổng hợp
+    // Load aggregated data from the API
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -42,11 +42,11 @@ function AdminDashboard() {
                     },
                 };
 
-                // Gọi API tổng hợp
+                // Goi API tong hop
                 const response = await axios.get('http://localhost:5000/api/dashboard/stats', config);
                 const { totalUsers, totalEvents, totalBlogs, totalBookings, eventStats } = response.data;
 
-                // Cập nhật số liệu
+                // Update so lieu
                 setStats({
                     totalUsers,
                     totalEvents,
@@ -54,12 +54,12 @@ function AdminDashboard() {
                     totalBookings,
                 });
 
-                // Cập nhật dữ liệu biểu đồ
+                // Update du lieu bieu do
                 setChartData({
                     labels: eventStats.map((stat) => stat.name),
                     datasets: [
                         {
-                            label: 'Số lượng sự kiện',
+                            label: 'Number of Events',
                             data: eventStats.map((stat) => stat.count),
                             backgroundColor: 'rgba(107, 72, 255, 0.6)',
                             borderColor: 'rgba(107, 72, 255, 1)',
@@ -68,16 +68,16 @@ function AdminDashboard() {
                     ],
                 });
             } catch (error) {
-                console.error('Lỗi khi lấy dữ liệu:', error);
+                console.error('Error while lay du lieu:', error);
                 if (error.response && error.response.status === 429) {
-                    toast.error('Quá nhiều yêu cầu, vui lòng thử lại sau!');
+                    toast.error('Too many requests, please try again later!');
                 } else if (error.response && error.response.status === 401) {
-                    toast.error('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại!');
+                    toast.error('Your session has expired. Please log in again!');
                     localStorage.removeItem('token');
                     localStorage.removeItem('user');
                     navigate('/login');
                 } else {
-                    toast.error('Lỗi khi lấy dữ liệu dashboard: ' + error.message);
+                    toast.error('Error while loading dashboard data: ' + error.message);
                 }
             }
         };
@@ -88,7 +88,7 @@ function AdminDashboard() {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         navigate('/login');
-        toast.success('Đăng xuất thành công!');
+        toast.success('Logout thanh cong!');
     };
 
     const refreshData = async () => {
@@ -114,7 +114,7 @@ function AdminDashboard() {
                 labels: eventStats.map((stat) => stat.name),
                 datasets: [
                     {
-                        label: 'Số lượng sự kiện',
+                        label: 'Number of Events',
                         data: eventStats.map((stat) => stat.count),
                         backgroundColor: 'rgba(107, 72, 255, 0.6)',
                         borderColor: 'rgba(107, 72, 255, 1)',
@@ -123,18 +123,18 @@ function AdminDashboard() {
                 ],
             });
 
-            toast.info('Dữ liệu đã được làm mới!');
+            toast.info('Data has been refreshed!');
         } catch (error) {
-            console.error('Lỗi khi làm mới dữ liệu:', error);
+            console.error('Error while refreshing data:', error);
             if (error.response && error.response.status === 429) {
-                toast.error('Quá nhiều yêu cầu, vui lòng thử lại sau!');
+                toast.error('Too many requests, please try again later!');
             } else if (error.response && error.response.status === 401) {
-                toast.error('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại!');
+                toast.error('Your session has expired. Please log in again!');
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
                 navigate('/login');
             } else {
-                toast.error('Lỗi khi làm mới dữ liệu: ' + error.message);
+                toast.error('Error while refreshing data: ' + error.message);
             }
         }
     };
@@ -144,13 +144,13 @@ function AdminDashboard() {
             <h2 className="mb-4">Dashboard</h2>
             {user && (
                 <div className="mb-4 d-flex justify-content-between align-items-center">
-                    <p>Xin chào, {user.email} ({user.role})</p>
+                    <p>Hello, {user.email} ({user.role})</p>
                     <div>
                         <Button variant="info" className="me-2" onClick={refreshData}>
-                            Làm mới
+                            Refresh
                         </Button>
                         <Button variant="danger" onClick={handleLogout}>
-                            Đăng xuất
+                            Logout
                         </Button>
                     </div>
                 </div>
@@ -159,7 +159,7 @@ function AdminDashboard() {
                 <Col md={3}>
                     <Card className="admin-card mb-4">
                         <Card.Body>
-                            <Card.Title>Tổng số người dùng</Card.Title>
+                            <Card.Title>Total Users</Card.Title>
                             <Card.Text>{stats.totalUsers}</Card.Text>
                         </Card.Body>
                     </Card>
@@ -167,7 +167,7 @@ function AdminDashboard() {
                 <Col md={3}>
                     <Card className="admin-card mb-4">
                         <Card.Body>
-                            <Card.Title>Tổng số sự kiện</Card.Title>
+                            <Card.Title>Total Events</Card.Title>
                             <Card.Text>{stats.totalEvents}</Card.Text>
                         </Card.Body>
                     </Card>
@@ -175,7 +175,7 @@ function AdminDashboard() {
                 <Col md={3}>
                     <Card className="admin-card mb-4">
                         <Card.Body>
-                            <Card.Title>Tổng số bài viết</Card.Title>
+                            <Card.Title>Total Blog Posts</Card.Title>
                             <Card.Text>{stats.totalBlogs}</Card.Text>
                         </Card.Body>
                     </Card>
@@ -183,7 +183,7 @@ function AdminDashboard() {
                 <Col md={3}>
                     <Card className="admin-card mb-4">
                         <Card.Body>
-                            <Card.Title>Tổng số yêu cầu</Card.Title>
+                            <Card.Title>Total Requests</Card.Title>
                             <Card.Text>{stats.totalBookings}</Card.Text>
                         </Card.Body>
                     </Card>
@@ -193,7 +193,7 @@ function AdminDashboard() {
                 <Col md={6}>
                     <Card className="admin-card">
                         <Card.Body>
-                            <Card.Title>Số lượng sự kiện theo loại</Card.Title>
+                            <Card.Title>Events by Type</Card.Title>
                             <Bar data={chartData} />
                         </Card.Body>
                     </Card>

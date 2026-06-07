@@ -2,7 +2,7 @@ const Blog = require('../models/Blog');
 const fs = require('fs');
 const path = require('path');
 
-// Lấy tất cả blog (cho admin) với phân trang
+// Get all blogs (admin) with pagination
 exports.getBlogs = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
@@ -20,7 +20,7 @@ exports.getBlogs = async (req, res) => {
             if (blog.image) {
                 const imagePath = path.join(__dirname, '..', blog.image);
                 if (!fs.existsSync(imagePath)) {
-                    console.log(`Hình ảnh không tồn tại: ${blog.image}`);
+                    console.log(`Image does not exist: ${blog.image}`);
                     blog.image = null;
                 }
             }
@@ -38,7 +38,7 @@ exports.getBlogs = async (req, res) => {
     }
 };
 
-// Lấy danh sách blog công khai (cho client, chỉ lấy bài đã phê duyệt) với phân trang
+// Get public blog list (client, approved posts only) with pagination
 exports.getPublicBlogs = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
@@ -64,7 +64,7 @@ exports.getPublicBlogs = async (req, res) => {
             if (blog.image) {
                 const imagePath = path.join(__dirname, '..', blog.image);
                 if (!fs.existsSync(imagePath)) {
-                    console.log(`Hình ảnh không tồn tại: ${blog.image}`);
+                    console.log(`Image does not exist: ${blog.image}`);
                     blog.image = null;
                 }
             }
@@ -82,17 +82,17 @@ exports.getPublicBlogs = async (req, res) => {
     }
 };
 
-// Lấy chi tiết blog công khai (cho client, chỉ lấy bài đã phê duyệt)
+// Get public blog details (client, approved posts only)
 exports.getPublicBlogById = async (req, res) => {
     try {
         const blog = await Blog.findOne({ _id: req.params.id, status: 'approved' });
         if (!blog) {
-            return res.status(404).json({ message: 'Bài viết không tồn tại hoặc chưa được phê duyệt' });
+            return res.status(404).json({ message: 'Blog post does not exist hoac chua duoc phe duyet' });
         }
         if (blog.image) {
             const imagePath = path.join(__dirname, '..', blog.image);
             if (!fs.existsSync(imagePath)) {
-                console.log(`Hình ảnh không tồn tại: ${blog.image}`);
+                console.log(`Image does not exist: ${blog.image}`);
                 blog.image = null;
             }
         }
@@ -102,7 +102,7 @@ exports.getPublicBlogById = async (req, res) => {
     }
 };
 
-// Tạo blog mới (admin)
+// Create a new blog (admin)
 exports.createBlog = async (req, res) => {
     try {
         const { title, content, category, status } = req.body;
@@ -111,7 +111,7 @@ exports.createBlog = async (req, res) => {
         if (image) {
             const imagePath = path.join(__dirname, '..', image);
             if (!fs.existsSync(imagePath)) {
-                return res.status(500).json({ message: 'Hình ảnh không tồn tại trên server sau khi upload' });
+                return res.status(500).json({ message: 'Image does not exist on the server after upload' });
             }
         }
 
@@ -130,7 +130,7 @@ exports.createBlog = async (req, res) => {
     }
 };
 
-// Cập nhật blog (admin)
+// Update blog (admin)
 exports.updateBlog = async (req, res) => {
     try {
         const { title, content, category, status } = req.body;
@@ -141,7 +141,7 @@ exports.updateBlog = async (req, res) => {
             image = `/uploads/${req.file.filename}`;
             const imagePath = path.join(__dirname, '..', image);
             if (!fs.existsSync(imagePath)) {
-                return res.status(500).json({ message: 'Hình ảnh không tồn tại trên server sau khi upload' });
+                return res.status(500).json({ message: 'Image does not exist on the server after upload' });
             }
 
             // Delete the old image if it exists
@@ -162,7 +162,7 @@ exports.updateBlog = async (req, res) => {
         );
 
         if (!updatedBlog) {
-            return res.status(404).json({ message: 'Bài viết không tồn tại' });
+            return res.status(404).json({ message: 'Blog post does not exist' });
         }
         res.json(updatedBlog);
     } catch (error) {
@@ -170,12 +170,12 @@ exports.updateBlog = async (req, res) => {
     }
 };
 
-// Xóa blog (admin)
+// Delete blog (admin)
 exports.deleteBlog = async (req, res) => {
     try {
         const blog = await Blog.findByIdAndDelete(req.params.id);
         if (!blog) {
-            return res.status(404).json({ message: 'Bài viết không tồn tại' });
+            return res.status(404).json({ message: 'Blog post does not exist' });
         }
         if (blog.image) {
             const imagePath = path.join(__dirname, '..', blog.image);
@@ -189,12 +189,12 @@ exports.deleteBlog = async (req, res) => {
     }
 };
 
-// Chuyển đổi trạng thái phê duyệt (admin)
+// Chuyen doi trang thai phe duyet (admin)
 exports.toggleApproval = async (req, res) => {
     try {
         const blog = await Blog.findById(req.params.id);
         if (!blog) {
-            return res.status(404).json({ message: 'Bài viết không tồn tại' });
+            return res.status(404).json({ message: 'Blog post does not exist' });
         }
 
         blog.status = blog.status === 'approved' ? 'pending' : 'approved';
@@ -205,16 +205,16 @@ exports.toggleApproval = async (req, res) => {
     }
 };
 
-// Upload hình ảnh (cho editor)
+// Upload hinh anh (cho editor)
 exports.uploadImage = async (req, res) => {
     try {
         if (!req.file) {
-            return res.status(400).json({ message: 'Vui lòng upload hình ảnh' });
+            return res.status(400).json({ message: 'Please upload an image' });
         }
         const imageUrl = `/uploads/${req.file.filename}`;
         const imagePath = path.join(__dirname, '..', imageUrl);
         if (!fs.existsSync(imagePath)) {
-            return res.status(500).json({ message: 'Hình ảnh không tồn tại trên server sau khi upload' });
+            return res.status(500).json({ message: 'Image does not exist on the server after upload' });
         }
         res.json({ url: `http://localhost:5000${imageUrl}` });
     } catch (error) {

@@ -222,7 +222,7 @@ body {
     background: #fff;
 }
 
-/* Đảm bảo ReactQuill không bị ẩn khi focus hoặc active */
+/* Dam bao ReactQuill khong bi an khi focus hoac active */
 .add-blog-container .ql-editor:focus,
 .add-blog-container .ql-editor:active {
     visibility: visible !important;
@@ -230,7 +230,7 @@ body {
     opacity: 1 !important;
 }
 
-/* Đảm bảo container bao quanh không ảnh hưởng */
+/* Dam bao container bao quanh khong anh huong */
 .add-blog-container .ql-container:focus-within {
     visibility: visible !important;
     display: block !important;
@@ -346,7 +346,7 @@ body {
     display: flex;
     align-items: center;
     gap: 5px;
-    /* Khoảng cách giữa các nút */
+    /* Khoang cach giua cac nut */
 }
 
 .action-btn {
@@ -386,7 +386,7 @@ body {
     color: #a71d2a;
 }
 
-/* Đảm bảo các nút trong cột hành động không bị lệch */
+/* Dam bao cac nut trong cot hanh dong khong bi lech */
 .table td,
 .table th {
     vertical-align: middle;

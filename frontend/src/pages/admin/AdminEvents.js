@@ -16,7 +16,7 @@ function AdminEvents() {
         date: '',
         location: '',
         description: '',
-        status: 'Đang chờ',
+        status: 'Pending',
         image: null,
     });
     const [editFormData, setEditFormData] = useState(null);
@@ -44,8 +44,8 @@ function AdminEvents() {
             setTotalPages(response.data.totalPages || 1);
             setTotalEvents(response.data.totalEvents || 0);
         } catch (error) {
-            console.error('Lỗi khi lấy danh sách sự kiện:', error);
-            toast.error('Lấy danh sách sự kiện thất bại');
+            console.error('Error while loading events:', error);
+            toast.error('Failed to load events');
             setEvents([]);
         }
     };
@@ -60,8 +60,8 @@ function AdminEvents() {
             console.log('Event types data:', response.data);
             setEventTypes(response.data.eventTypes || []);
         } catch (error) {
-            console.error('Lỗi khi lấy danh sách loại sự kiện:', error);
-            toast.error('Lấy danh sách loại sự kiện thất bại');
+            console.error('Error while loading event types:', error);
+            toast.error('Failed to load event types');
             setEventTypes([]);
         }
     };
@@ -96,14 +96,14 @@ function AdminEvents() {
                 },
             });
             setEvents([...events, response.data]);
-            setFormData({ name: '', eventType: '', date: '', location: '', description: '', status: 'Đang chờ', image: null });
+            setFormData({ name: '', eventType: '', date: '', location: '', description: '', status: 'Pending', image: null });
             fileInputRef.current.value = '';
-            toast.success('Thêm sự kiện thành công!');
+            toast.success('Event added successfully!');
             fetchEvents(currentPage);
         } catch (error) {
-            console.error('Lỗi khi thêm sự kiện:', error);
-            setError(error.response?.data?.message || 'Thêm sự kiện thất bại');
-            toast.error(error.response?.data?.message || 'Thêm sự kiện thất bại');
+            console.error('Error while them su kien:', error);
+            setError(error.response?.data?.message || 'Failed to add event');
+            toast.error(error.response?.data?.message || 'Failed to add event');
         }
     };
 
@@ -148,17 +148,17 @@ function AdminEvents() {
             );
             setEvents(events.map((event) => (event._id === editFormData._id ? response.data : event)));
             setShowModal(false);
-            toast.success('Cập nhật sự kiện thành công!');
+            toast.success('Update su kien thanh cong!');
             fetchEvents(currentPage);
         } catch (error) {
-            console.error('Lỗi khi cập nhật sự kiện:', error);
-            setError(error.response?.data?.message || 'Cập nhật sự kiện thất bại');
-            toast.error(error.response?.data?.message || 'Cập nhật sự kiện thất bại');
+            console.error('Error while cap nhat su kien:', error);
+            setError(error.response?.data?.message || 'Update su kien that bai');
+            toast.error(error.response?.data?.message || 'Update su kien that bai');
         }
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm('Bạn có chắc chắn muốn xóa sự kiện này?')) {
+        if (window.confirm('Ban co chac chan muon xoa su kien nay?')) {
             try {
                 await axios.delete(`/api/events/${id}`, {
                     headers: {
@@ -166,11 +166,11 @@ function AdminEvents() {
                     },
                 });
                 setEvents(events.filter((event) => event._id !== id));
-                toast.success('Xóa sự kiện thành công!');
+                toast.success('Delete su kien thanh cong!');
                 fetchEvents(currentPage);
             } catch (error) {
-                console.error('Lỗi khi xóa sự kiện:', error);
-                toast.error(error.response?.data?.message || 'Xóa sự kiện thất bại');
+                console.error('Error while xoa su kien:', error);
+                toast.error(error.response?.data?.message || 'Delete su kien that bai');
             }
         }
     };
@@ -187,11 +187,11 @@ function AdminEvents() {
                 }
             );
             setEvents(events.map((event) => (event._id === id ? response.data : event)));
-            toast.success('Cập nhật trạng thái thành công!');
+            toast.success('Update trang thai thanh cong!');
             fetchEvents(currentPage);
         } catch (error) {
-            console.error('Lỗi khi cập nhật trạng thái:', error);
-            toast.error(error.response?.data?.message || 'Cập nhật trạng thái thất bại');
+            console.error('Error while cap nhat trang thai:', error);
+            toast.error(error.response?.data?.message || 'Update trang thai that bai');
         }
     };
 
@@ -207,7 +207,7 @@ function AdminEvents() {
             <ToastContainer />
             <Row>
                 <Col md={12}>
-                    <h1 className="mb-4">Quản lý sự kiện</h1>
+                    <h1 className="mb-4">Event Management</h1>
                     <Card className="admin-card mb-4">
                         <Card.Body>
                             {error && (
@@ -219,10 +219,10 @@ function AdminEvents() {
                                 <Row>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Tên sự kiện</Form.Label>
+                                            <Form.Label>Ten su kien</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Tên sự kiện"
+                                                placeholder="Ten su kien"
                                                 value={formData.name}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, name: e.target.value })
@@ -233,7 +233,7 @@ function AdminEvents() {
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Thể loại sự kiện</Form.Label>
+                                            <Form.Label>The loai su kien</Form.Label>
                                             <Form.Control
                                                 as="select"
                                                 value={formData.eventType}
@@ -242,7 +242,7 @@ function AdminEvents() {
                                                 }
                                                 required
                                             >
-                                                <option value="">Chọn thể loại</option>
+                                                <option value="">Chon the loai</option>
                                                 {eventTypes.map((type) => (
                                                     <option key={type._id} value={type._id}>
                                                         {type.name}
@@ -253,7 +253,7 @@ function AdminEvents() {
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Ngày diễn ra</Form.Label>
+                                            <Form.Label>Event Date</Form.Label>
                                             <Form.Control
                                                 type="date"
                                                 value={formData.date}
@@ -266,10 +266,10 @@ function AdminEvents() {
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Địa điểm</Form.Label>
+                                            <Form.Label>Dia diem</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Địa điểm"
+                                                placeholder="Dia diem"
                                                 value={formData.location}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, location: e.target.value })
@@ -280,10 +280,10 @@ function AdminEvents() {
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Mô tả</Form.Label>
+                                            <Form.Label>Mo ta</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Mô tả (tùy chọn)"
+                                                placeholder="Mo ta (tuy chon)"
                                                 value={formData.description}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, description: e.target.value })
@@ -293,7 +293,7 @@ function AdminEvents() {
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Trạng thái</Form.Label>
+                                            <Form.Label>Status</Form.Label>
                                             <Form.Control
                                                 as="select"
                                                 value={formData.status}
@@ -301,15 +301,15 @@ function AdminEvents() {
                                                     setFormData({ ...formData, status: e.target.value })
                                                 }
                                             >
-                                                <option value="Đang chờ">Đang chờ</option>
-                                                <option value="Đã phê duyệt">Đã phê duyệt</option>
-                                                <option value="Hủy">Hủy</option>
+                                                <option value="Pending">Pending</option>
+                                                <option value="Approved">Approved</option>
+                                                <option value="Cancel">Cancel</option>
                                             </Form.Control>
                                         </Form.Group>
                                     </Col>
                                     <Col md={2}>
                                         <Form.Group>
-                                            <Form.Label>Hình ảnh sự kiện</Form.Label>
+                                            <Form.Label>Event Images</Form.Label>
                                             <Form.Control
                                                 type="file"
                                                 accept="image/*"
@@ -322,7 +322,7 @@ function AdminEvents() {
                                     </Col>
                                     <Col md={2} className="d-flex align-items-end">
                                         <Button type="submit" variant="primary">
-                                            Thêm sự kiện
+                                            Add Event
                                         </Button>
                                     </Col>
                                 </Row>
@@ -334,21 +334,21 @@ function AdminEvents() {
                             <Table striped bordered hover responsive>
                                 <thead>
                                     <tr>
-                                        <th>Tên sự kiện</th>
-                                        <th>Thể loại</th>
-                                        <th>Ngày diễn ra</th>
-                                        <th>Địa điểm</th>
-                                        <th>Mô tả</th>
-                                        <th>Trạng thái</th>
-                                        <th>Hình ảnh</th>
-                                        <th>Hành động</th>
+                                        <th>Ten su kien</th>
+                                        <th>The loai</th>
+                                        <th>Event Date</th>
+                                        <th>Dia diem</th>
+                                        <th>Mo ta</th>
+                                        <th>Status</th>
+                                        <th>Image</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {events.map((event) => (
                                         <tr key={event._id}>
                                             <td>{event.name}</td>
-                                            <td>{event.eventType?.name || 'Không xác định'}</td>
+                                            <td>{event.eventType?.name || 'Unknown'}</td>
                                             <td>{new Date(event.date).toLocaleDateString('vi-VN')}</td>
                                             <td>{event.location}</td>
                                             <td>{event.description || '-'}</td>
@@ -356,9 +356,9 @@ function AdminEvents() {
                                                 <Dropdown>
                                                     <Dropdown.Toggle
                                                         variant={
-                                                            event.status === 'Đã phê duyệt'
+                                                            event.status === 'Approved'
                                                                 ? 'success'
-                                                                : event.status === 'Hủy'
+                                                                : event.status === 'Cancel'
                                                                     ? 'danger'
                                                                     : 'warning'
                                                         }
@@ -369,24 +369,24 @@ function AdminEvents() {
                                                     <Dropdown.Menu>
                                                         <Dropdown.Item
                                                             onClick={() =>
-                                                                handleUpdateStatus(event._id, 'Đang chờ')
+                                                                handleUpdateStatus(event._id, 'Pending')
                                                             }
                                                         >
-                                                            Đang chờ
+                                                            Pending
                                                         </Dropdown.Item>
                                                         <Dropdown.Item
                                                             onClick={() =>
-                                                                handleUpdateStatus(event._id, 'Đã phê duyệt')
+                                                                handleUpdateStatus(event._id, 'Approved')
                                                             }
                                                         >
-                                                            Đã phê duyệt
+                                                            Approved
                                                         </Dropdown.Item>
                                                         <Dropdown.Item
                                                             onClick={() =>
-                                                                handleUpdateStatus(event._id, 'Hủy')
+                                                                handleUpdateStatus(event._id, 'Cancel')
                                                             }
                                                         >
-                                                            Hủy
+                                                            Cancel
                                                         </Dropdown.Item>
                                                     </Dropdown.Menu>
                                                 </Dropdown>
@@ -409,7 +409,7 @@ function AdminEvents() {
                                             <td>
                                                 <OverlayTrigger
                                                     placement="top"
-                                                    overlay={<Tooltip id="edit-tooltip">Sửa</Tooltip>}
+                                                    overlay={<Tooltip id="edit-tooltip">Edit</Tooltip>}
                                                 >
                                                     <Button
                                                         variant="link"
@@ -421,7 +421,7 @@ function AdminEvents() {
                                                 </OverlayTrigger>
                                                 <OverlayTrigger
                                                     placement="top"
-                                                    overlay={<Tooltip id="delete-tooltip">Xóa</Tooltip>}
+                                                    overlay={<Tooltip id="delete-tooltip">Delete</Tooltip>}
                                                 >
                                                     <Button
                                                         variant="link"
@@ -441,7 +441,7 @@ function AdminEvents() {
                                 <Row className="mt-4">
                                     <Col className="d-flex justify-content-between align-items-center">
                                         <div>
-                                            Tổng số sự kiện: {totalEvents}
+                                            Total Events: {totalEvents}
                                         </div>
                                         <Pagination>
                                             <Pagination.First
@@ -480,7 +480,7 @@ function AdminEvents() {
 
             <Modal show={showModal} onHide={() => setShowModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Chỉnh sửa sự kiện</Modal.Title>
+                    <Modal.Title>Chinh sua su kien</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {error && (
@@ -491,7 +491,7 @@ function AdminEvents() {
                     {editFormData && (
                         <Form onSubmit={handleUpdate}>
                             <Form.Group className="mb-3">
-                                <Form.Label>Tên sự kiện</Form.Label>
+                                <Form.Label>Ten su kien</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.name}
@@ -502,7 +502,7 @@ function AdminEvents() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Thể loại sự kiện</Form.Label>
+                                <Form.Label>The loai su kien</Form.Label>
                                 <Form.Control
                                     as="select"
                                     value={editFormData.eventType}
@@ -511,7 +511,7 @@ function AdminEvents() {
                                     }
                                     required
                                 >
-                                    <option value="">Chọn thể loại</option>
+                                    <option value="">Chon the loai</option>
                                     {eventTypes.map((type) => (
                                         <option key={type._id} value={type._id}>
                                             {type.name}
@@ -520,7 +520,7 @@ function AdminEvents() {
                                 </Form.Control>
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Ngày diễn ra</Form.Label>
+                                <Form.Label>Event Date</Form.Label>
                                 <Form.Control
                                     type="date"
                                     value={editFormData.date}
@@ -531,7 +531,7 @@ function AdminEvents() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Địa điểm</Form.Label>
+                                <Form.Label>Dia diem</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.location}
@@ -542,7 +542,7 @@ function AdminEvents() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Mô tả</Form.Label>
+                                <Form.Label>Mo ta</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.description || ''}
@@ -552,7 +552,7 @@ function AdminEvents() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Trạng thái</Form.Label>
+                                <Form.Label>Status</Form.Label>
                                 <Form.Control
                                     as="select"
                                     value={editFormData.status}
@@ -560,13 +560,13 @@ function AdminEvents() {
                                         setEditFormData({ ...editFormData, status: e.target.value })
                                     }
                                 >
-                                    <option value="Đang chờ">Đang chờ</option>
-                                    <option value="Đã phê duyệt">Đã phê duyệt</option>
-                                    <option value="Hủy">Hủy</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Cancel">Cancel</option>
                                 </Form.Control>
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Hình ảnh hiện tại</Form.Label>
+                                <Form.Label>Current Image</Form.Label>
                                 <div>
                                     {editFormData.image ? (
                                         <img
@@ -579,12 +579,12 @@ function AdminEvents() {
                                             }}
                                         />
                                     ) : (
-                                        <p>Chưa có hình ảnh</p>
+                                        <p>No image yet</p>
                                     )}
                                 </div>
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Thay đổi hình ảnh</Form.Label>
+                                <Form.Label>Thay doi hinh anh</Form.Label>
                                 <Form.Control
                                     type="file"
                                     accept="image/*"
@@ -594,7 +594,7 @@ function AdminEvents() {
                                 />
                             </Form.Group>
                             <Button variant="primary" type="submit">
-                                Lưu thay đổi
+                                Save Changes
                             </Button>
                         </Form>
                     )}

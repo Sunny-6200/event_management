@@ -26,16 +26,16 @@ function Contact() {
             setErrorMessage('');
         } catch (error) {
             setStatus('error');
-            setErrorMessage(error.response?.data?.message || 'Có lỗi xảy ra, vui lòng thử lại!');
+            setErrorMessage(error.response?.data?.message || 'Co loi xay ra, vui long thu lai!');
         }
     };
 
     return (
         <Container className="mt-5 contact-container">
-            <h2 className="text-center mb-4">GỬI THÔNG TIN LIÊN HỆ</h2>
+            <h2 className="text-center mb-4">GUI THONG TIN LIEN HE</h2>
             {status === 'success' && (
                 <Alert variant="success" onClose={() => setStatus(null)} dismissible>
-                    Gửi liên hệ thành công! Chúng tôi sẽ phản hồi bạn sớm nhất.
+                    Message sent successfully! We will reply as soon as possible.
                 </Alert>
             )}
             {status === 'error' && (
@@ -45,13 +45,13 @@ function Contact() {
             )}
             <Form onSubmit={handleSubmit}>
                 <Form.Group className="mb-3">
-                    <Form.Label>Họ và tên</Form.Label>
+                    <Form.Label>Full Name</Form.Label>
                     <Form.Control
                         type="text"
                         name="name"
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder="Nhập họ và tên"
+                        placeholder="Nhap ho va ten"
                         required
                     />
                 </Form.Group>
@@ -62,24 +62,24 @@ function Contact() {
                         name="email"
                         value={formData.email}
                         onChange={handleChange}
-                        placeholder="Nhập email"
+                        placeholder="Nhap email"
                         required
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Tin nhắn</Form.Label>
+                    <Form.Label>Tin nhan</Form.Label>
                     <Form.Control
                         as="textarea"
                         rows={3}
                         name="message"
                         value={formData.message}
                         onChange={handleChange}
-                        placeholder="Nhập tin nhắn của bạn"
+                        placeholder="Nhap tin nhan cua ban"
                         required
                     />
                 </Form.Group>
                 <Button variant="primary" type="submit">
-                    Gửi tin nhắn
+                    Send Message
                 </Button>
             </Form>
         </Container>

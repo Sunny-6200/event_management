@@ -9,25 +9,35 @@ const { auth, adminOnly } = require('./middleware/auth');
 const path = require('path');
 const Setting = require('./models/Setting');
 
-// Load biến môi trường từ file .env
+// Load environment variables from the .env file
 dotenv.config();
 
-// Khởi tạo ứng dụng Express
+// Initialize the Express app
 const app = express();
 
 // Enable trust proxy
 app.set('trust proxy', 1);
 
-// Kết nối tới database
+// Ket noi toi database
 const startServer = async () => {
     try {
         await connectDB();
-        // Khởi tạo cài đặt mặc định
+        // Initialize default settings
         await initializeSettings();
         // Start the server
         const PORT = process.env.PORT || 5000;
-        app.listen(PORT, () => {
+        const server = app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
+        });
+
+        // Handle server errors gracefully (e.g., EADDRINUSE)
+        server.on('error', (err) => {
+            if (err && err.code === 'EADDRINUSE') {
+                console.error(`Port ${PORT} is already in use.`);
+                process.exit(1);
+            }
+            console.error('Server encountered an error:', err);
+            process.exit(1);
         });
     } catch (error) {
         console.error('Failed to connect to MongoDB:', error.message);
@@ -35,7 +45,7 @@ const startServer = async () => {
     }
 };
 
-// Khởi tạo cài đặt mặc định
+// Initialize default settings
 const initializeSettings = async () => {
     try {
         const settingExists = await Setting.findOne();
@@ -47,14 +57,14 @@ const initializeSettings = async () => {
                 logo: '',
             });
             await defaultSettings.save();
-            console.log('Cài đặt mặc định đã được tạo!');
+            console.log('Settings mac dinh da duoc tao!');
         }
     } catch (error) {
-        console.error('Lỗi khi tạo cài đặt mặc định:', error);
+        console.error('Error creating default settings:', error);
     }
 };
 
-// Middleware CORS cho các API routes
+// Middleware CORS cho cac API routes
 const corsOptions = {
     origin: process.env.NODE_ENV === 'production' ? 'https://your-frontend-domain.com' : 'http://localhost:3000',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -63,12 +73,12 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-// Middleware khác
+// Other middleware
 app.use(express.json());
 // Temporarily disable helmet to rule out interference with CORS headers
 // app.use(helmet());
 
-// Phục vụ file tĩnh (hình ảnh trong thư mục uploads) với CORS
+// Serve static files (images in the uploads folder) voi CORS
 app.use('/uploads', (req, res, next) => {
     console.log(`Accessing /uploads route: ${req.method} ${req.url}`);
     // Set CORS headers explicitly
@@ -96,11 +106,11 @@ if (process.env.NODE_ENV === 'development') {
     app.use(morgan('combined', { stream: accessLogStream }));
 }
 
-// Giới hạn số lượng request
+// Limit request volume
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: process.env.NODE_ENV === 'development' ? 1000 : 100,
-    message: 'Quá nhiều yêu cầu từ IP này, vui lòng thử lại sau 15 phút!',
+    message: 'Too many requests from this IP. Please try again after 15 minutes!',
 });
 app.use((req, res, next) => {
     if (req.path.startsWith('/api/auth')) {
@@ -122,14 +132,14 @@ const authRoutes = require('./routes/authRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 
-// Route công khai
+// Public routes
 app.use('/api/events/public', eventPublicRoutes);
 app.use('/api/event-types/public', eventTypeRoutes);
 app.use('/api/blogs/public', blogPublicRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/bookings', bookingRoutes);
 
-// Các route được bảo vệ bằng middleware auth và adminOnly
+// Routes protected by auth and adminOnly middleware
 app.use('/api/customers', auth, adminOnly, customerRoutes);
 app.use('/api/event-types', auth, adminOnly, eventTypeRoutes);
 app.use('/api/events', auth, adminOnly, eventRoutes);
@@ -141,7 +151,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/dashboard', auth, adminOnly, dashboardRoutes);
 
-// Route cơ bản để kiểm tra API
+// Basic route for checking the API
 app.get('/', (req, res) => {
     res.json({
         message: 'Event Management API',
@@ -150,11 +160,11 @@ app.get('/', (req, res) => {
     });
 });
 
-// Middleware xử lý lỗi
+// Error handling middleware
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(500).json({
-        message: 'Có lỗi xảy ra trên server!',
+        message: 'A server error occurred!',
         error: process.env.NODE_ENV === 'development' ? err.message : undefined,
     });
 });

@@ -3,7 +3,7 @@ const { getBlogs, createBlog, updateBlog, deleteBlog, toggleApproval, uploadImag
 const multer = require('multer');
 const path = require('path');
 
-// Cấu hình multer để upload hình ảnh
+// Configure multer for image uploads
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, 'uploads/');
@@ -22,10 +22,10 @@ const upload = multer({
         if (mimetype && extname) {
             return cb(null, true);
         } else {
-            cb(new Error('Chỉ hỗ trợ các định dạng hình ảnh: jpeg, jpg, png, gif'));
+            cb(new Error('Only these image formats are supported: jpeg, jpg, png, gif'));
         }
     },
-    limits: { fileSize: 5 * 1024 * 1024 }, // Giới hạn 5MB
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
 });
 
 const router = express.Router();
@@ -39,11 +39,11 @@ router.get('/:id', async (req, res) => {
     try {
         const blog = await require('../models/Blog').findById(req.params.id);
         if (!blog) {
-            return res.status(404).json({ message: 'Bài viết không tồn tại' });
+            return res.status(404).json({ message: 'Blog post does not exist' });
         }
         res.json(blog);
     } catch (error) {
-        res.status(500).json({ message: 'Lỗi khi lấy bài viết', error: error.message });
+        res.status(500).json({ message: 'Error while loading blog post', error: error.message });
     }
 });
 
@@ -53,7 +53,7 @@ router.delete('/:id', deleteBlog);
 router.patch('/toggle-approval/:id', toggleApproval); // Fixed the route path to match AdminBlogs.js
 router.post('/upload-image', upload.single('image'), uploadImage);
 
-// Routes công khai cho client
+// Routes cong khai cho client
 publicRouter.get('/', getPublicBlogs);
 publicRouter.get('/:id', getPublicBlogById);
 

@@ -15,10 +15,10 @@ function BlogDetail() {
             try {
                 setLoading(true);
                 const response = await axios.get(`/api/blogs/public/${id}`);
-                console.log('Dữ liệu từ API /api/blogs/public/:id:', response.data);
+                console.log('Data tu API /api/blogs/public/:id:', response.data);
                 setBlog(response.data);
             } catch (error) {
-                console.error('Lỗi khi lấy chi tiết bài viết:', error);
+                console.error('Error while lay chi tiet bai viet:', error);
             } finally {
                 setLoading(false);
             }
@@ -31,7 +31,7 @@ function BlogDetail() {
     }
 
     if (!blog) {
-        return <Container className="mt-5"><div>Bài viết không tồn tại hoặc chưa được phê duyệt.</div></Container>;
+        return <Container className="mt-5"><div>Blog post does not exist hoac chua duoc phe duyet.</div></Container>;
     }
 
     return (
@@ -47,16 +47,16 @@ function BlogDetail() {
                     {blog.image ? (
                         <div className="blog-detail-image-wrapper">
                             <img
-                                src={blog.image} // Sử dụng proxy
+                                src={blog.image} // Su dung proxy
                                 alt={blog.title}
                                 className="blog-detail-image"
                                 onError={(e) => {
-                                    console.error(`Lỗi tải hình ảnh: ${blog.image}`);
+                                    console.error(`Error tai hinh anh: ${blog.image}`);
                                     e.target.style.display = 'none';
                                     e.target.nextSibling.style.display = 'flex';
                                 }}
                                 onLoad={(e) => {
-                                    console.log(`Hình ảnh tải thành công: ${blog.image}`);
+                                    console.log(`Image loaded successfully: ${blog.image}`);
                                     e.target.style.display = 'block';
                                     e.target.nextSibling.style.display = 'none';
                                 }}
@@ -71,7 +71,7 @@ function BlogDetail() {
                                     justifyContent: 'center',
                                 }}
                             >
-                                <span>Không có hình ảnh</span>
+                                <span>No image</span>
                             </div>
                         </div>
                     ) : (
@@ -86,7 +86,7 @@ function BlogDetail() {
                                     justifyContent: 'center',
                                 }}
                             >
-                                <span>Không có hình ảnh</span>
+                                <span>No image</span>
                             </div>
                         </div>
                     )}

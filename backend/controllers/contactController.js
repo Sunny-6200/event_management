@@ -2,32 +2,32 @@
 const Contact = require('../models/Contact');
 const nodemailer = require('nodemailer');
 
-// Cấu hình nodemailer
+// Configure nodemailer
 const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
     port: process.env.EMAIL_PORT,
-    secure: false, // true cho port 465, false cho các port khác như 587
+    secure: false, // true for port 465, false for other ports such as 587
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
     },
 });
 
-// Lấy tất cả liên hệ (cho admin) với phân trang
+// Get all contacts (admin) with pagination
 exports.getContacts = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1; // Trang hiện tại, mặc định là 1
-        const limit = parseInt(req.query.limit) || 5; // Số lượng liên hệ trên mỗi trang, mặc định là 5
-        const skip = (page - 1) * limit; // Số liên hệ cần bỏ qua
+        const page = parseInt(req.query.page) || 1; // Current page, defaults to 1
+        const limit = parseInt(req.query.limit) || 5; // Contacts per page, defaults to 5
+        const skip = (page - 1) * limit; // Contacts to skip
 
-        // Lấy tổng số liên hệ
+        // Get total contacts
         const totalContacts = await Contact.countDocuments();
 
-        // Lấy danh sách liên hệ với phân trang
+        // Get contacts with pagination
         const contacts = await Contact.find()
             .skip(skip)
             .limit(limit)
-            .sort({ createdAt: -1 }); // Sắp xếp theo ngày tạo, mới nhất trước
+            .sort({ createdAt: -1 }); // Sort by creation date, newest first
 
         res.json({
             contacts,
@@ -40,7 +40,7 @@ exports.getContacts = async (req, res) => {
     }
 };
 
-// Tạo liên hệ mới (cho client)
+// Create a new contact (client)
 exports.createContact = async (req, res) => {
     try {
         const { name, email, message } = req.body;
@@ -56,41 +56,41 @@ exports.createContact = async (req, res) => {
     }
 };
 
-// Trả lời liên hệ (cho admin)
+// Reply to contact (admin)
 exports.replyContact = async (req, res) => {
     try {
         const { replyMessage } = req.body;
         const contact = await Contact.findById(req.params.id);
         if (!contact) {
-            return res.status(404).json({ message: 'Liên hệ không tồn tại' });
+            return res.status(404).json({ message: 'Contact khong ton tai' });
         }
         if (contact.status !== 'Pending') {
-            return res.status(400).json({ message: 'Liên hệ đã được xử lý' });
+            return res.status(400).json({ message: 'Contact da duoc xu ly' });
         }
 
-        // Gửi email với định dạng mới
-        const logoUrl = `${process.env.SERVER_URL}/public/images/Logo.png`; // Sử dụng URL từ backend
+        // Send email with the new format
+        const logoUrl = `${process.env.SERVER_URL}/public/images/Logo.png`; // Use the backend URL
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: contact.email,
-            subject: 'Phản hồi từ EventPro',
-            text: `Chào ${contact.name},\n\nCảm ơn bạn đã liên hệ với chúng tôi. Dưới đây là phản hồi của chúng tôi:\n\n${replyMessage}\n\nTrân trọng,\nEventPro Team`,
+            subject: 'Reply from EventPro',
+            text: `Hello ${contact.name},\n\nThank you for contacting us. Here is our reply:\n\n${replyMessage}\n\nSincerely,\nEventPro Team`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px; background-color: #f9f9f9;">
-                    <!-- Header với logo -->
+                    <!-- Header with logo -->
                     <div style="text-align: center; padding-bottom: 20px;">
                         <img src="${logoUrl}" alt="EventPro Logo" style="max-width: 150px; height: auto;">
                         <p style="color: #777; font-size: 12px; margin: 5px 0;">(Logo EventPro)</p>
                     </div>
-                    <!-- Tiêu đề -->
-                    <h2 style="color: #007bff; text-align: center; margin-bottom: 20px;">Chào ${contact.name},</h2>
-                    <!-- Nội dung chính -->
-                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Cảm ơn bạn đã liên hệ với chúng tôi. Dưới đây là phản hồi của chúng tôi:</p>
+                    <!-- Title -->
+                    <h2 style="color: #007bff; text-align: center; margin-bottom: 20px;">Hello ${contact.name},</h2>
+                    <!-- Content chinh -->
+                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Thank you for contacting us. Here is our reply:</p>
                     <div style="background-color: #ffffff; padding: 20px; border-radius: 5px; border: 1px solid #e0e0e0; margin: 20px 0;">
                         <p style="color: #555; font-size: 16px; line-height: 1.6; margin: 0;">${replyMessage}</p>
                     </div>
-                    <!-- Chữ ký -->
-                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Trân trọng,</p>
+                    <!-- Signature -->
+                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Sincerely,</p>
                     <p style="color: #007bff; font-size: 16px; font-weight: bold; margin: 0; text-align: center;">EventPro Team</p>
                     <!-- Footer -->
                     <div style="text-align: center; padding-top: 20px; border-top: 1px solid #e0e0e0; margin-top: 20px;">
@@ -105,28 +105,28 @@ exports.replyContact = async (req, res) => {
         };
 
         await transporter.sendMail(mailOptions);
-        console.log(`Email đã được gửi tới ${contact.email} vào lúc ${new Date().toISOString()}`);
+        console.log(`Email was sent to ${contact.email} at ${new Date().toISOString()}`);
 
         contact.status = 'Replied';
         await contact.save();
         res.json(contact);
     } catch (error) {
-        console.error(`Lỗi khi gửi email: ${error.message}`);
-        res.status(500).json({ message: 'Lỗi khi gửi email: ' + error.message });
+        console.error(`Error sending email: ${error.message}`);
+        res.status(500).json({ message: 'Error sending email: ' + error.message });
     }
 };
 
-// Xóa liên hệ (cho admin)
+// Delete lien he (cho admin)
 exports.deleteContact = async (req, res) => {
     try {
         const contact = await Contact.findById(req.params.id);
         if (!contact) {
-            return res.status(404).json({ message: 'Liên hệ không tồn tại' });
+            return res.status(404).json({ message: 'Contact khong ton tai' });
         }
         contact.status = 'Closed';
         await contact.save();
         await Contact.findByIdAndDelete(req.params.id);
-        res.json({ message: 'Liên hệ đã được xóa' });
+        res.json({ message: 'Contact da duoc xoa' });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

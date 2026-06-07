@@ -14,12 +14,12 @@ function AdminSettings() {
     const [logoFile, setLogoFile] = useState(null);
     const [error, setError] = useState('');
 
-    // Lấy dữ liệu cài đặt từ API
+    // Load settings from the API
     const fetchSettings = async () => {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
-                toast.error('Vui lòng đăng nhập để xem cài đặt');
+                toast.error('Please log in to view settings');
                 return;
             }
 
@@ -31,8 +31,8 @@ function AdminSettings() {
 
             setSettings(response.data);
         } catch (error) {
-            console.error('Lỗi khi lấy cài đặt:', error);
-            toast.error(error.response?.data?.message || 'Lấy cài đặt thất bại');
+            console.error('Error while loading settings:', error);
+            toast.error(error.response?.data?.message || 'Failed to load settings');
         }
     };
 
@@ -40,17 +40,17 @@ function AdminSettings() {
         fetchSettings();
     }, []);
 
-    // Xử lý upload logo
+    // Handle logo upload
     const handleLogoChange = (e) => {
         setLogoFile(e.target.files[0]);
     };
 
-    // Xử lý lưu cài đặt
+    // Handle saving settings
     const handleSave = async () => {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
-                toast.error('Vui lòng đăng nhập để lưu cài đặt');
+                toast.error('Please log in to save settings');
                 return;
             }
 
@@ -71,18 +71,18 @@ function AdminSettings() {
 
             setSettings(response.data);
             setLogoFile(null); // Reset file sau khi upload
-            toast.success('Cài đặt đã được lưu!');
+            toast.success('Settings da duoc luu!');
         } catch (error) {
-            console.error('Lỗi khi lưu cài đặt:', error);
-            setError(error.response?.data?.message || 'Lưu cài đặt thất bại');
-            toast.error(error.response?.data?.message || 'Lưu cài đặt thất bại');
+            console.error('Error while saving settings:', error);
+            setError(error.response?.data?.message || 'Save Settings that bai');
+            toast.error(error.response?.data?.message || 'Save Settings that bai');
         }
     };
 
     return (
         <Container>
             <ToastContainer />
-            <h2 className="mb-4">Cài đặt</h2>
+            <h2 className="mb-4">Settings</h2>
             {error && (
                 <div className="alert alert-danger" role="alert">
                     {error}
@@ -90,7 +90,7 @@ function AdminSettings() {
             )}
             <Form className="admin-form">
                 <Form.Group className="mb-3">
-                    <Form.Label>Tên website</Form.Label>
+                    <Form.Label>Website Name</Form.Label>
                     <Form.Control
                         type="text"
                         value={settings.siteName}
@@ -98,7 +98,7 @@ function AdminSettings() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Email liên hệ</Form.Label>
+                    <Form.Label>Contact Email</Form.Label>
                     <Form.Control
                         type="email"
                         value={settings.contactEmail}
@@ -106,7 +106,7 @@ function AdminSettings() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Số điện thoại</Form.Label>
+                    <Form.Label>Phone Number</Form.Label>
                     <Form.Control
                         type="text"
                         value={settings.contactPhone}
@@ -129,7 +129,7 @@ function AdminSettings() {
                     />
                 </Form.Group>
                 <Button variant="primary" onClick={handleSave}>
-                    Lưu cài đặt
+                    Save Settings
                 </Button>
             </Form>
         </Container>

@@ -22,7 +22,7 @@ function AdminLayout() {
                         Admin Panel
                     </Navbar.Brand>
                     <Nav className="ms-auto">
-                        <Nav.Link onClick={handleLogout}>Đăng xuất</Nav.Link>
+                        <Nav.Link onClick={handleLogout}>Logout</Nav.Link>
                     </Nav>
                 </Container>
             </Navbar>
@@ -36,31 +36,31 @@ function AdminLayout() {
                             <FaTachometerAlt className="me-2" /> Dashboard
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/users">
-                            <FaUsers className="me-2" /> Quản lý người dùng
+                            <FaUsers className="me-2" /> User Management
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/events">
-                            <FaCalendarAlt className="me-2" /> Quản lý sự kiện
+                            <FaCalendarAlt className="me-2" /> Event Management
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/event-types">
-                            <FaFolderOpen className="me-2" /> Quản lý loại sự kiện
+                            <FaFolderOpen className="me-2" /> Event Type Management
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/blogs">
-                            <FaBlog className="me-2" /> Quản lý bài viết
+                            <FaBlog className="me-2" /> Blog Management
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/contacts">
-                            <FaEnvelope className="me-2" /> Quản lý liên hệ
+                            <FaEnvelope className="me-2" /> Contact Management
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/bookings">
-                            <FaBook className="me-2" /> Quản lý đặt lịch
+                            <FaBook className="me-2" /> Booking Management
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/analytics">
-                            <FaChartBar className="me-2" /> Thống kê
+                            <FaChartBar className="me-2" /> Analytics
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/settings">
-                            <FaCog className="me-2" /> Cài đặt
+                            <FaCog className="me-2" /> Settings
                         </Nav.Link>
                         <Nav.Link as={Link} to="/admin/profile">
-                            <FaUser className="me-2" /> Hồ sơ
+                            <FaUser className="me-2" /> Profile
                         </Nav.Link>
                     </Nav>
                 </Col>
@@ -74,7 +74,7 @@ function AdminLayout() {
             {/* Footer */}
             <footer className="admin-footer">
                 <Container>
-                    <p className="text-center">© 2025 XoanDev. All Rights Reserved.</p>
+                    <p className="text-center">© 2025 DeletenDev. All Rights Reserved.</p>
                 </Container>
             </footer>
         </div>

@@ -3,10 +3,10 @@ const router = express.Router();
 const bookingController = require('../controllers/bookingController');
 const { auth, adminOnly } = require('../middleware/auth');
 
-// Route công khai để khách hàng gửi yêu cầu đặt lịch
+// Public routes de khach hang gui yeu cau dat lich
 router.post('/public', bookingController.createBooking);
 
-// Route bảo vệ để admin quản lý đặt lịch
+// Route bao ve de admin quan ly dat lich
 router.get('/', auth, adminOnly, bookingController.getBookings);
 router.put('/:id/approve', auth, adminOnly, bookingController.approveBooking);
 router.put('/:id/reject', auth, adminOnly, bookingController.rejectBooking);

@@ -3,25 +3,25 @@ const router = express.Router();
 const userController = require('../controllers/userController');
 const { auth, adminOnly } = require('../middleware/auth');
 
-// Lấy danh sách người dùng (chỉ admin)
+// Get users (admin only)
 router.get('/', auth, adminOnly, userController.getUsers);
 
-// Tạo người dùng mới (chỉ admin)
+// Create a new user (admin only)
 router.post('/', auth, adminOnly, userController.createUser);
 
-// Cập nhật thông tin người dùng (chỉ admin)
+// Update thong tin nguoi dung (chi admin)
 router.put('/:id', auth, adminOnly, userController.updateUser);
 
-// Xóa người dùng (chỉ admin)
+// Delete nguoi dung (chi admin)
 router.delete('/:id', auth, adminOnly, userController.deleteUser);
 
-// Lấy thông tin người dùng hiện tại
+// Get current user information
 router.get('/me', auth, userController.getMe);
 
-// Cập nhật thông tin cá nhân (người dùng tự cập nhật)
+// Update thong tin ca nhan (nguoi dung tu cap nhat)
 router.put('/me', auth, userController.updateMe);
 
-// Đổi mật khẩu (người dùng tự đổi)
+// Change Password (nguoi dung tu doi)
 router.put('/change-password', auth, userController.changePassword);
 
 module.exports = router;

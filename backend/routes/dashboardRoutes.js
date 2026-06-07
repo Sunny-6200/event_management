@@ -8,18 +8,18 @@ const EventType = require('../models/EventType');
 
 router.get('/stats', async (req, res) => {
     try {
-        // Tổng số người dùng, sự kiện, blog, và đặt lịch
+        // Total Users, su kien, blog, va dat lich
         const totalUsers = await User.countDocuments();
         const totalEvents = await Event.countDocuments();
         const totalBlogs = await Blog.countDocuments();
         const totalBookings = await Booking.countDocuments();
 
-        // Số lượng người dùng theo vai trò
+        // Number of users by role
         const usersByRole = await User.aggregate([
             { $group: { _id: '$role', count: { $sum: 1 } } },
         ]);
 
-        // Số lượng sự kiện theo loại sự kiện
+        // Events by Type su kien
         const eventTypes = await EventType.find();
         const eventStats = await Promise.all(
             eventTypes.map(async (type) => {
@@ -28,12 +28,12 @@ router.get('/stats', async (req, res) => {
             })
         );
 
-        // Số lượng yêu cầu đặt lịch theo tháng (12 tháng gần nhất)
+        // Number of booking requests by month (last 12 months)
         const bookingStats = await Booking.aggregate([
             {
                 $match: {
                     createdAt: {
-                        $gte: new Date(new Date().setFullYear(new Date().getFullYear() - 1)), // Lấy dữ liệu 12 tháng gần nhất
+                        $gte: new Date(new Date().setFullYear(new Date().getFullYear() - 1)), // Get data for the last 12 months
                     },
                 },
             },
@@ -48,7 +48,7 @@ router.get('/stats', async (req, res) => {
             },
         ]);
 
-        // Tạo mảng 12 tháng với số lượng đặt lịch (nếu không có dữ liệu thì là 0)
+        // Create a 12-month array with booking counts (0 if there is no data)
         const months = Array.from({ length: 12 }, (_, i) => i + 1); // [1, 2, ..., 12]
         const bookingStatsByMonth = months.map((month) => {
             const stat = bookingStats.find((s) => s._id === month);
@@ -60,15 +60,15 @@ router.get('/stats', async (req, res) => {
             totalEvents,
             totalBlogs,
             totalBookings,
-            usersByRole: usersByRole.map((role) => ({ role: role._id, count: role.count })), // Định dạng lại dữ liệu
+            usersByRole: usersByRole.map((role) => ({ role: role._id, count: role.count })), // Format the data
             eventStats,
             bookingStats: {
-                labels: months.map((month) => `Tháng ${month}`),
+                labels: months.map((month) => `Month ${month}`),
                 data: bookingStatsByMonth,
             },
         });
     } catch (error) {
-        res.status(500).json({ message: 'Lỗi khi lấy dữ liệu thống kê', error: error.message });
+        res.status(500).json({ message: 'Error while lay du lieu thong ke', error: error.message });
     }
 });
 

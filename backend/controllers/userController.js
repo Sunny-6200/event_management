@@ -3,7 +3,7 @@ const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const validator = require('validator');
 
-// Hàm kiểm tra email và username trùng lặp
+// Ham kiem tra email va username trung lap
 const checkDuplicate = async (field, value, excludeId) => {
     const query = { [field]: value };
     if (excludeId) {
@@ -13,24 +13,24 @@ const checkDuplicate = async (field, value, excludeId) => {
     return existing;
 };
 
-// Lấy danh sách người dùng với phân trang và lọc theo vai trò
+// Get users with pagination and role filtering
 exports.getUsers = async (req, res) => {
     try {
-        const { page = 1, limit = 6, role } = req.query; // Mặc định page=1, limit=6
+        const { page = 1, limit = 6, role } = req.query; // Mac dinh page=1, limit=6
         const pageNum = parseInt(page);
         const limitNum = parseInt(limit);
         const skip = (pageNum - 1) * limitNum;
 
-        // Tạo query để lọc theo vai trò nếu có
+        // Create a query to filter by role if provided
         const query = {};
         if (role) {
             query.role = role;
         }
 
-        // Lấy tổng số người dùng
+        // Get total users
         const totalUsers = await User.countDocuments(query);
 
-        // Lấy danh sách người dùng với phân trang
+        // Get users with pagination
         const users = await User.find(query)
             .select('-password')
             .skip(skip)
@@ -38,13 +38,13 @@ exports.getUsers = async (req, res) => {
             .lean();
 
         res.json({
-            users: users || [], // Đảm bảo users luôn là mảng
+            users: users || [], // Dam bao users luon la mang
             currentPage: pageNum,
             totalPages: Math.ceil(totalUsers / limitNum),
             totalUsers,
         });
     } catch (error) {
-        console.error('Lỗi khi lấy danh sách người dùng:', error.message);
+        console.error('Error while loading users:', error.message);
         res.status(500).json({
             message: error.message,
             users: [],
@@ -55,16 +55,16 @@ exports.getUsers = async (req, res) => {
     }
 };
 
-// Các hàm khác giữ nguyên
+// Cac ham khac giu nguyen
 exports.getMe = async (req, res) => {
     try {
         const user = await User.findById(req.user.id).select('-password');
         if (!user) {
-            return res.status(404).json({ message: 'Không tìm thấy người dùng' });
+            return res.status(404).json({ message: 'User not found' });
         }
         res.json(user);
     } catch (error) {
-        console.error('Lỗi khi lấy thông tin người dùng hiện tại:', error.message);
+        console.error('Error while lay thong tin nguoi dung hien tai:', error.message);
         res.status(500).json({ message: error.message });
     }
 };
@@ -75,31 +75,31 @@ exports.updateMe = async (req, res) => {
 
         // Validation
         if (!username || username.length < 3) {
-            return res.status(400).json({ message: 'Tên người dùng phải có ít nhất 3 ký tự' });
+            return res.status(400).json({ message: 'Username phai co it nhat 3 ky tu' });
         }
         if (!email || !validator.isEmail(email)) {
-            return res.status(400).json({ message: 'Email không hợp lệ' });
+            return res.status(400).json({ message: 'Invalid email' });
         }
         if (phone && !validator.isMobilePhone(phone, 'vi-VN')) {
-            return res.status(400).json({ message: 'Số điện thoại không hợp lệ' });
+            return res.status(400).json({ message: 'Phone Number khong hop le' });
         }
 
         const updates = { username, email, fullName, phone, address };
 
         const emailExists = await checkDuplicate('email', email, req.user.id);
         if (emailExists) {
-            return res.status(400).json({ message: 'Email đã tồn tại' });
+            return res.status(400).json({ message: 'Email already exists' });
         }
 
         const usernameExists = await checkDuplicate('username', username, req.user.id);
         if (usernameExists) {
-            return res.status(400).json({ message: 'Tên người dùng đã tồn tại' });
+            return res.status(400).json({ message: 'Username da ton tai' });
         }
 
         const user = await User.findByIdAndUpdate(req.user.id, updates, { new: true }).select('-password');
         res.json(user);
     } catch (error) {
-        console.error('Lỗi khi cập nhật thông tin người dùng:', error.message);
+        console.error('Error while cap nhat thong tin nguoi dung:', error.message);
         res.status(400).json({ message: error.message });
     }
 };
@@ -110,32 +110,32 @@ exports.changePassword = async (req, res) => {
 
         // Validation
         if (!oldPassword || !newPassword || !confirmPassword) {
-            return res.status(400).json({ message: 'Vui lòng điền đầy đủ các trường' });
+            return res.status(400).json({ message: 'Please fill in all required fields' });
         }
         if (newPassword !== confirmPassword) {
-            return res.status(400).json({ message: 'Mật khẩu xác nhận không khớp' });
+            return res.status(400).json({ message: 'Password confirmation does not match' });
         }
         if (newPassword.length < 6) {
-            return res.status(400).json({ message: 'Mật khẩu mới phải có ít nhất 6 ký tự' });
+            return res.status(400).json({ message: 'New Password phai co it nhat 6 ky tu' });
         }
 
         const user = await User.findById(req.user.id);
         if (!user) {
-            return res.status(404).json({ message: 'Không tìm thấy người dùng' });
+            return res.status(404).json({ message: 'User not found' });
         }
 
         const isMatch = await bcrypt.compare(oldPassword, user.password);
         if (!isMatch) {
-            return res.status(400).json({ message: 'Mật khẩu cũ không đúng' });
+            return res.status(400).json({ message: 'Old Password khong dung' });
         }
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
         user.password = hashedPassword;
         await user.save();
 
-        res.json({ message: 'Mật khẩu đã được thay đổi thành công' });
+        res.json({ message: 'Password changed successfully' });
     } catch (error) {
-        console.error('Lỗi khi đổi mật khẩu:', error.message);
+        console.error('Error while changing password:', error.message);
         res.status(400).json({ message: error.message });
     }
 };
@@ -146,29 +146,29 @@ exports.createUser = async (req, res) => {
 
         // Validation
         if (!username || username.length < 3) {
-            return res.status(400).json({ message: 'Tên người dùng phải có ít nhất 3 ký tự' });
+            return res.status(400).json({ message: 'Username phai co it nhat 3 ky tu' });
         }
         if (!email || !validator.isEmail(email)) {
-            return res.status(400).json({ message: 'Email không hợp lệ' });
+            return res.status(400).json({ message: 'Invalid email' });
         }
         if (!password || password.length < 6) {
-            return res.status(400).json({ message: 'Mật khẩu phải có ít nhất 6 ký tự' });
+            return res.status(400).json({ message: 'Password must be at least 6 characters' });
         }
         if (phone && !validator.isMobilePhone(phone, 'vi-VN')) {
-            return res.status(400).json({ message: 'Số điện thoại không hợp lệ' });
+            return res.status(400).json({ message: 'Phone Number khong hop le' });
         }
         if (!['admin', 'staff', 'customer'].includes(role)) {
-            return res.status(400).json({ message: 'Vai trò không hợp lệ' });
+            return res.status(400).json({ message: 'Role khong hop le' });
         }
 
         const emailExists = await checkDuplicate('email', email);
         if (emailExists) {
-            return res.status(400).json({ message: 'Email đã tồn tại' });
+            return res.status(400).json({ message: 'Email already exists' });
         }
 
         const usernameExists = await checkDuplicate('username', username);
         if (usernameExists) {
-            return res.status(400).json({ message: 'Tên người dùng đã tồn tại' });
+            return res.status(400).json({ message: 'Username da ton tai' });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -184,7 +184,7 @@ exports.createUser = async (req, res) => {
         await user.save();
         res.status(201).json(user);
     } catch (error) {
-        console.error('Lỗi khi tạo người dùng:', error.message);
+        console.error('Error while creating user:', error.message);
         res.status(400).json({ message: error.message });
     }
 };
@@ -195,36 +195,36 @@ exports.updateUser = async (req, res) => {
 
         // Validation
         if (!username || username.length < 3) {
-            return res.status(400).json({ message: 'Tên người dùng phải có ít nhất 3 ký tự' });
+            return res.status(400).json({ message: 'Username phai co it nhat 3 ky tu' });
         }
         if (!email || !validator.isEmail(email)) {
-            return res.status(400).json({ message: 'Email không hợp lệ' });
+            return res.status(400).json({ message: 'Invalid email' });
         }
         if (phone && !validator.isMobilePhone(phone, 'vi-VN')) {
-            return res.status(400).json({ message: 'Số điện thoại không hợp lệ' });
+            return res.status(400).json({ message: 'Phone Number khong hop le' });
         }
         if (!['admin', 'staff', 'customer'].includes(role)) {
-            return res.status(400).json({ message: 'Vai trò không hợp lệ' });
+            return res.status(400).json({ message: 'Role khong hop le' });
         }
 
         const emailExists = await checkDuplicate('email', email, req.params.id);
         if (emailExists) {
-            return res.status(400).json({ message: 'Email đã tồn tại' });
+            return res.status(400).json({ message: 'Email already exists' });
         }
 
         const usernameExists = await checkDuplicate('username', username, req.params.id);
         if (usernameExists) {
-            return res.status(400).json({ message: 'Tên người dùng đã tồn tại' });
+            return res.status(400).json({ message: 'Username da ton tai' });
         }
 
         const updateData = { username, email, fullName, phone, address, role };
         const user = await User.findByIdAndUpdate(req.params.id, updateData, { new: true }).select('-password');
         if (!user) {
-            return res.status(404).json({ message: 'User không tồn tại' });
+            return res.status(404).json({ message: 'User does not exist' });
         }
         res.json(user);
     } catch (error) {
-        console.error('Lỗi khi cập nhật người dùng:', error.message);
+        console.error('Error while updating user:', error.message);
         res.status(400).json({ message: error.message });
     }
 };
@@ -233,11 +233,11 @@ exports.deleteUser = async (req, res) => {
     try {
         const user = await User.findByIdAndDelete(req.params.id);
         if (!user) {
-            return res.status(404).json({ message: 'User không tồn tại' });
+            return res.status(404).json({ message: 'User does not exist' });
         }
         res.json({ message: 'User deleted' });
     } catch (error) {
-        console.error('Lỗi khi xóa người dùng:', error.message);
+        console.error('Error while deleting user:', error.message);
         res.status(500).json({ message: error.message });
     }
 };

@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 const contactController = require('../controllers/contactController');
 
-// Route công khai để client gửi liên hệ
+// Public routes de client gui lien he
 router.post('/', contactController.createContact);
 
 // Route cho admin

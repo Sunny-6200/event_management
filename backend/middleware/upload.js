@@ -2,17 +2,17 @@
 const multer = require('multer');
 const path = require('path');
 
-// Cấu hình lưu trữ file
+// Configure file storage
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, 'uploads/'); // Thư mục lưu trữ file
+        cb(null, 'uploads/'); // File storage folder
     },
     filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalname)); // Đặt tên file với timestamp
+        cb(null, Date.now() + path.extname(file.originalname)); // Name the file with a timestamp
     },
 });
 
-// Kiểm tra loại file
+// Check file type
 const fileFilter = (req, file, cb) => {
     const fileTypes = /jpeg|jpg|png/;
     const extname = fileTypes.test(path.extname(file.originalname).toLowerCase());
@@ -21,14 +21,14 @@ const fileFilter = (req, file, cb) => {
     if (extname && mimetype) {
         return cb(null, true);
     } else {
-        cb(new Error('Chỉ hỗ trợ file ảnh (jpeg, jpg, png)!'));
+        cb(new Error('Only image files are supported (jpeg, jpg, png)!'));
     }
 };
 
-// Khởi tạo multer
+// Initialize multer
 const upload = multer({
     storage: storage,
-    limits: { fileSize: 5 * 1024 * 1024 }, // Giới hạn 5MB
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
     fileFilter: fileFilter,
 });
 

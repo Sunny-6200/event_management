@@ -1,8 +1,9 @@
 // frontend/src/components/ClientNavbar.js
 import React, { useEffect, useState } from 'react';
-import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
+import { Navbar, Nav, Container, NavDropdown, Button } from 'react-bootstrap';
 import { NavLink } from 'react-router-dom';
 import axios from 'axios';
+import { FaCalendarCheck, FaEnvelope, FaFacebookF, FaPhoneAlt, FaYoutube } from 'react-icons/fa';
 import '../assets/styles/Client.css';
 
 function ClientNavbar() {
@@ -10,7 +11,7 @@ function ClientNavbar() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    // Lấy danh sách loại sự kiện từ API
+    // Fetch event types from the API
     useEffect(() => {
         const fetchEventTypes = async () => {
             setLoading(true);
@@ -22,12 +23,12 @@ function ClientNavbar() {
                 if (Array.isArray(fetchedEventTypes)) {
                     setEventTypes(fetchedEventTypes);
                 } else {
-                    console.error('Dữ liệu eventTypes không phải là mảng:', fetchedEventTypes);
+                    console.error('Data eventTypes is not an array:', fetchedEventTypes);
                     setEventTypes([]);
                 }
             } catch (error) {
-                console.error('Lỗi khi lấy danh sách loại sự kiện:', error);
-                setError('Không thể tải danh sách loại sự kiện. Vui lòng thử lại sau.');
+                console.error('Error while loading event types:', error);
+                setError('Unable to load event types. Please try again later.');
                 setEventTypes([]);
             } finally {
                 setLoading(false);
@@ -37,26 +38,28 @@ function ClientNavbar() {
     }, []);
 
     return (
-        <div>
+        <header className="site-header">
             {/* Top Bar */}
             <div className="top-bar">
-                <Container className="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span>CÔNG TY TỔ CHỨC SỰ KIỆN EVENTPRO</span>
+                <Container className="top-bar-inner">
+                    <div className="top-bar-brand">
+                        <span>EventPro Event Management Company</span>
                     </div>
-                    <div className="d-flex align-items-center">
+                    <div className="top-bar-links">
                         <a href="/blog">Blog</a>
-                        <a href="/portfolio">Dự án</a>
-                        <a href="/careers">Tuyển dụng</a>
-                        <a href="tel:0986989626" className="ms-3">
-                            HOTLINE: 0986.989.626
+                        <a href="/portfolio">Projects</a>
+                        <a href="mailto:support@eventpro.com">
+                            <FaEnvelope aria-hidden="true" /> support@eventpro.com
+                        </a>
+                        <a href="tel:0986989626">
+                            <FaPhoneAlt aria-hidden="true" /> 0986.989.626
                         </a>
                         <div className="social-icons">
-                            <a href="https://facebook.com">
-                                <i className="fab fa-facebook-f"></i>
+                            <a href="https://facebook.com" aria-label="Facebook">
+                                <FaFacebookF aria-hidden="true" />
                             </a>
-                            <a href="https://youtube.com">
-                                <i className="fab fa-youtube"></i>
+                            <a href="https://youtube.com" aria-label="YouTube">
+                                <FaYoutube aria-hidden="true" />
                             </a>
                         </div>
                     </div>
@@ -78,23 +81,23 @@ function ClientNavbar() {
                                 end
                                 className={({ isActive }) => (isActive ? 'active' : '')}
                             >
-                                Trang chủ
+                                Home
                             </Nav.Link>
                             <Nav.Link
                                 as={NavLink}
                                 to="/about"
                                 className={({ isActive }) => (isActive ? 'active' : '')}
                             >
-                                Giới thiệu
+                                About
                             </Nav.Link>
-                            <NavDropdown title="Tổ chức sự kiện" id="services-dropdown">
+                            <NavDropdown title="Event Services" id="services-dropdown">
                                 <NavDropdown.Item as={NavLink} to="/event-types">
-                                    Xem tất cả loại sự kiện
+                                    View All Event Types
                                 </NavDropdown.Item>
                                 <NavDropdown.Divider />
                                 {loading ? (
                                     <NavDropdown.Item disabled>
-                                        Đang tải loại sự kiện...
+                                        Loading event types...
                                     </NavDropdown.Item>
                                 ) : error ? (
                                     <NavDropdown.Item disabled>
@@ -112,7 +115,7 @@ function ClientNavbar() {
                                     ))
                                 ) : (
                                     <NavDropdown.Item disabled>
-                                        Chưa có loại sự kiện
+                                        No event types yet
                                     </NavDropdown.Item>
                                 )}
                             </NavDropdown>
@@ -121,41 +124,37 @@ function ClientNavbar() {
                                 to="/portfolio"
                                 className={({ isActive }) => (isActive ? 'active' : '')}
                             >
-                                Dự án
+                                Projects
                             </Nav.Link>
                             <Nav.Link
                                 as={NavLink}
                                 to="/blog"
                                 className={({ isActive }) => (isActive ? 'active' : '')}
                             >
-                                Tin tức
-                            </Nav.Link>
-                            <Nav.Link
-                                as={NavLink}
-                                to="/booking"
-                                className={({ isActive }) => (isActive ? 'active' : '')}
-                            >
-                                Đặt lịch
+                                News
                             </Nav.Link>
                             <Nav.Link
                                 as={NavLink}
                                 to="/contact"
                                 className={({ isActive }) => (isActive ? 'active' : '')}
                             >
-                                Liên hệ
+                                Contact
                             </Nav.Link>
                             <Nav.Link
                                 as={NavLink}
                                 to="/login"
                                 className={({ isActive }) => (isActive ? 'active' : '')}
                             >
-                                Đăng nhập
+                                Login
                             </Nav.Link>
+                            <Button as={NavLink} to="/booking" className="nav-booking-btn">
+                                <FaCalendarCheck aria-hidden="true" /> Book
+                            </Button>
                         </Nav>
                     </Navbar.Collapse>
                 </Container>
             </Navbar>
-        </div>
+        </header>
     );
 }
 

@@ -8,7 +8,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-// Cấu hình multer (giữ nguyên)
+// Cau hinh multer (giu nguyen)
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
         cb(null, 'uploads/');
@@ -27,17 +27,17 @@ const upload = multer({
         if (extname && mimetype) {
             return cb(null, true);
         } else {
-            cb('Chỉ chấp nhận file ảnh (jpeg, jpg, png)!');
+            cb('Only image files are accepted (jpeg, jpg, png)!');
         }
     },
     limits: { fileSize: 5 * 1024 * 1024 },
 });
 
-// Route công khai: Lấy danh sách sự kiện với tìm kiếm
+// Public routes: get events with search
 publicRouter.get('/', async (req, res) => {
     try {
         const { eventType, typeCode, page = 1, limit = 6, search } = req.query;
-        const query = { status: 'Đã phê duyệt' };
+        const query = { status: 'Approved' };
 
         if (eventType) {
             query.eventType = eventType;
@@ -46,13 +46,13 @@ publicRouter.get('/', async (req, res) => {
         if (typeCode) {
             const eventType = await EventType.findOne({ typeCode }).lean();
             if (!eventType) {
-                return res.status(404).json({ message: 'Loại sự kiện không tồn tại' });
+                return res.status(404).json({ message: 'Event type does not exist' });
             }
             query.eventType = eventType._id;
         }
 
         if (search) {
-            query.name = { $regex: search, $options: 'i' }; // Tìm kiếm không phân biệt hoa thường
+            query.name = { $regex: search, $options: 'i' }; // Tim kiem khong phan biet hoa thuong
         }
 
         const pageNum = parseInt(page);
@@ -84,33 +84,33 @@ publicRouter.get('/', async (req, res) => {
 });
 
 
-// Giữ nguyên các route khác
+// Giu nguyen cac route khac
 publicRouter.get('/:id', async (req, res) => {
     try {
         const event = await Event.findById(req.params.id).populate('eventType').lean();
-        if (!event || event.status !== 'Đã phê duyệt') {
-            return res.status(404).json({ message: 'Sự kiện không tồn tại hoặc chưa được phê duyệt' });
+        if (!event || event.status !== 'Approved') {
+            return res.status(404).json({ message: 'Event khong ton tai hoac chua duoc phe duyet' });
         }
         res.json(event);
     } catch (error) {
-        console.error('Lỗi khi lấy chi tiết sự kiện:', error);
-        res.status(500).json({ message: 'Lỗi server', error });
+        console.error('Error while lay chi tiet su kien:', error);
+        res.status(500).json({ message: 'Error server', error });
     }
 });
 
 
-// Route admin: Lấy danh sách tất cả sự kiện với phân trang
+// Admin route: get all events with pagination
 router.get('/', async (req, res) => {
     try {
-        const { page = 1, limit = 3 } = req.query; // Mặc định page=1, limit=3
+        const { page = 1, limit = 3 } = req.query; // Mac dinh page=1, limit=3
         const pageNum = parseInt(page);
         const limitNum = parseInt(limit);
         const skip = (pageNum - 1) * limitNum;
 
-        // Lấy tổng số sự kiện
+        // Get total events
         const totalEvents = await Event.countDocuments();
 
-        // Lấy danh sách sự kiện với phân trang
+        // Get events with pagination
         const events = await Event.find()
             .populate('eventType')
             .skip(skip)
@@ -118,7 +118,7 @@ router.get('/', async (req, res) => {
             .lean();
 
         res.json({
-            events: events || [], // Đảm bảo events luôn là mảng
+            events: events || [], // Dam bao events luon la mang
             currentPage: pageNum,
             totalPages: Math.ceil(totalEvents / limitNum),
             totalEvents,
@@ -126,7 +126,7 @@ router.get('/', async (req, res) => {
     } catch (error) {
         res.status(500).json({
             message: error.message,
-            events: [], // Trả về mảng rỗng nếu có lỗi
+            events: [], // Tra ve mang rong neu co loi
             currentPage: 1,
             totalPages: 1,
             totalEvents: 0,
@@ -134,7 +134,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Route admin: Thêm sự kiện mới
+// Route admin: Add Event moi
 router.post('/', upload.single('image'), async (req, res) => {
     const { name, eventType, date, location, description, status } = req.body;
     try {
@@ -144,7 +144,7 @@ router.post('/', upload.single('image'), async (req, res) => {
             date,
             location,
             description,
-            status: status || 'Đang chờ',
+            status: status || 'Pending',
             image: req.file ? `/uploads/${req.file.filename}` : null,
         });
 
@@ -156,7 +156,7 @@ router.post('/', upload.single('image'), async (req, res) => {
     }
 });
 
-// Route admin: Cập nhật sự kiện
+// Route admin: Update su kien
 router.put('/:id', upload.single('image'), async (req, res) => {
     const { id } = req.params;
     const { name, eventType, date, location, description, status } = req.body;
@@ -164,7 +164,7 @@ router.put('/:id', upload.single('image'), async (req, res) => {
     try {
         const event = await Event.findById(id);
         if (!event) {
-            return res.status(404).json({ message: 'Sự kiện không tồn tại' });
+            return res.status(404).json({ message: 'Event khong ton tai' });
         }
 
         event.name = name || event.name;
@@ -191,13 +191,13 @@ router.put('/:id', upload.single('image'), async (req, res) => {
     }
 });
 
-// Route admin: Xóa sự kiện
+// Route admin: Delete su kien
 router.delete('/:id', async (req, res) => {
     const { id } = req.params;
     try {
         const event = await Event.findById(id);
         if (!event) {
-            return res.status(404).json({ message: 'Sự kiện không tồn tại' });
+            return res.status(404).json({ message: 'Event khong ton tai' });
         }
 
         if (event.image) {
@@ -208,25 +208,25 @@ router.delete('/:id', async (req, res) => {
         }
 
         await event.deleteOne();
-        res.json({ message: 'Xóa sự kiện thành công' });
+        res.json({ message: 'Delete su kien thanh cong' });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
 });
 
-// Route admin: Cập nhật trạng thái sự kiện
+// Route admin: Update trang thai su kien
 router.patch('/:id/status', async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
-    if (!['Đang chờ', 'Đã phê duyệt', 'Hủy'].includes(status)) {
-        return res.status(400).json({ message: 'Trạng thái không hợp lệ' });
+    if (!['Pending', 'Approved', 'Cancel'].includes(status)) {
+        return res.status(400).json({ message: 'Status khong hop le' });
     }
 
     try {
         const event = await Event.findById(id);
         if (!event) {
-            return res.status(404).json({ message: 'Sự kiện không tồn tại' });
+            return res.status(404).json({ message: 'Event khong ton tai' });
         }
 
         event.status = status;

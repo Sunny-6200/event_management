@@ -18,7 +18,7 @@ const eventSchema = new mongoose.Schema({
         type: String, trim: true,
     },
     status: {
-        type: String, enum: ['Đang chờ', 'Đã phê duyệt', 'Hủy'], default: 'Đang chờ',
+        type: String, enum: ['Pending', 'Approved', 'Cancel'], default: 'Pending',
     },
     image: {
         type: String, default: null,

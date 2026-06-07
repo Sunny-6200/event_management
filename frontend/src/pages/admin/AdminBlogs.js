@@ -19,7 +19,7 @@ function AdminBlogs() {
         try {
             const token = localStorage.getItem('token');
             if (!token) {
-                throw new Error('Vui lòng đăng nhập để tiếp tục!');
+                throw new Error('Please log in to continue!');
             }
             const response = await axios.get(`http://localhost:5000/api/blogs?page=${page}&limit=${limit}`, {
                 headers: { Authorization: `Bearer ${token}` },
@@ -30,7 +30,7 @@ function AdminBlogs() {
             setTotalPages(response.data.totalPages || 1);
             setTotalBlogs(response.data.totalBlogs || 0);
         } catch (error) {
-            toast.error('Lỗi khi lấy danh sách bài viết: ' + (error.response?.data?.message || error.message));
+            toast.error('Error while lay danh sach bai viet: ' + (error.response?.data?.message || error.message));
             setBlogs([]);
             setTotalPages(1);
             setTotalBlogs(0);
@@ -42,16 +42,16 @@ function AdminBlogs() {
     }, [currentPage]);
 
     const handleDelete = async (id) => {
-        if (window.confirm('Bạn có chắc chắn muốn xóa bài viết này?')) {
+        if (window.confirm('Ban co chac chan muon xoa bai viet nay?')) {
             try {
                 const token = localStorage.getItem('token');
                 await axios.delete(`http://localhost:5000/api/blogs/${id}`, {
                     headers: { Authorization: `Bearer ${token}` },
                 });
-                toast.success('Xóa bài viết thành công!');
+                toast.success('Delete bai viet thanh cong!');
                 fetchBlogs(currentPage); // Refresh the list after deletion
             } catch (error) {
-                toast.error('Lỗi khi xóa bài viết: ' + (error.response?.data?.message || error.message));
+                toast.error('Error while xoa bai viet: ' + (error.response?.data?.message || error.message));
             }
         }
     };
@@ -62,10 +62,10 @@ function AdminBlogs() {
             const response = await axios.patch(`http://localhost:5000/api/blogs/toggle-approval/${id}`, {}, {
                 headers: { Authorization: `Bearer ${token}` },
             });
-            toast.success('Cập nhật trạng thái phê duyệt thành công!');
+            toast.success('Update trang thai phe duyet thanh cong!');
             fetchBlogs(currentPage); // Refresh the list after toggling approval
         } catch (error) {
-            toast.error('Lỗi khi cập nhật trạng thái: ' + (error.response?.data?.message || error.message));
+            toast.error('Error while cap nhat trang thai: ' + (error.response?.data?.message || error.message));
         }
     };
 
@@ -78,17 +78,17 @@ function AdminBlogs() {
 
     return (
         <Container className="mt-5 admin-container">
-            <h2>QUẢN LÝ BÀI VIẾT</h2>
+            <h2>QUAN LY BAI VIET</h2>
             <Button variant="primary" onClick={() => navigate('/admin/blogs/add')} className="mb-3">
-                Thêm bài viết
+                Add Blog Post
             </Button>
             <Table striped bordered hover responsive>
                 <thead>
                     <tr>
-                        <th>Tiêu đề</th>
-                        <th>Danh mục</th>
-                        <th>Trạng thái</th>
-                        <th>Hành động</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -101,7 +101,7 @@ function AdminBlogs() {
                                     bg={blog.status === 'approved' ? 'success' : 'warning'}
                                     className="status-badge"
                                 >
-                                    {blog.status === 'approved' ? 'Đã phê duyệt' : 'Đang chờ phê duyệt'}
+                                    {blog.status === 'approved' ? 'Approved' : 'Pending Approval'}
                                 </Badge>
                             </td>
                             <td className="action-column">
@@ -109,7 +109,7 @@ function AdminBlogs() {
                                     placement="top"
                                     overlay={
                                         <Tooltip id="toggle-tooltip">
-                                            {blog.status === 'approved' ? 'Hủy phê duyệt' : 'Phê duyệt'}
+                                            {blog.status === 'approved' ? 'Cancel approval' : 'Approve'}
                                         </Tooltip>
                                     }
                                 >
@@ -119,12 +119,12 @@ function AdminBlogs() {
                                         onClick={() => handleToggleApproval(blog._id)}
                                         className="action-btn toggle-btn me-2"
                                     >
-                                        {blog.status === 'approved' ? 'Hủy' : 'Duyệt'}
+                                        {blog.status === 'approved' ? 'Cancel' : 'Duyet'}
                                     </Button>
                                 </OverlayTrigger>
                                 <OverlayTrigger
                                     placement="top"
-                                    overlay={<Tooltip id="edit-tooltip">Sửa</Tooltip>}
+                                    overlay={<Tooltip id="edit-tooltip">Edit</Tooltip>}
                                 >
                                     <Button
                                         variant="link"
@@ -136,7 +136,7 @@ function AdminBlogs() {
                                 </OverlayTrigger>
                                 <OverlayTrigger
                                     placement="top"
-                                    overlay={<Tooltip id="delete-tooltip">Xóa</Tooltip>}
+                                    overlay={<Tooltip id="delete-tooltip">Delete</Tooltip>}
                                 >
                                     <Button
                                         variant="link"
@@ -156,7 +156,7 @@ function AdminBlogs() {
                 <Row className="mt-4">
                     <Col className="d-flex justify-content-between align-items-center">
                         <div>
-                            Tổng số bài viết: {totalBlogs}
+                            Total Blog Posts: {totalBlogs}
                         </div>
                         <Pagination>
                             <Pagination.First

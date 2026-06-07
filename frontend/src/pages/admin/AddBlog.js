@@ -31,25 +31,25 @@ function AddBlog() {
             try {
                 const response = await axios.get('http://localhost:5000/api/event-types/public');
                 if (isMounted) {
-                    // Kiểm tra dữ liệu trả về
+                    // Check returned data
                     const data = response.data;
-                    // Nếu dữ liệu là mảng trực tiếp
+                    // If the data is a direct array
                     if (Array.isArray(data)) {
                         setEventTypes(data);
                     }
-                    // Nếu dữ liệu là object chứa eventTypes
+                    // If the data is an object containing eventTypes
                     else if (data && Array.isArray(data.eventTypes)) {
                         setEventTypes(data.eventTypes);
                     } else {
                         setEventTypes([]);
-                        setError('Danh sách thể loại sự kiện không hợp lệ');
+                        setError('Invalid event category list');
                     }
                 }
             } catch (error) {
                 if (isMounted) {
-                    setError('Lỗi khi lấy danh sách thể loại sự kiện: ' + (error.response?.data?.message || error.message));
-                    toast.error('Lỗi khi lấy danh sách thể loại sự kiện: ' + (error.response?.data?.message || error.message));
-                    setEventTypes([]); // Đảm bảo eventTypes là mảng rỗng nếu có lỗi
+                    setError('Error while lay danh sach the loai su kien: ' + (error.response?.data?.message || error.message));
+                    toast.error('Error while lay danh sach the loai su kien: ' + (error.response?.data?.message || error.message));
+                    setEventTypes([]); // Ensure eventTypes is an empty array if there is an error
                 }
             }
         };
@@ -92,8 +92,8 @@ function AddBlog() {
         setLoading(true);
         const token = localStorage.getItem('token');
         if (!token) {
-            setError('Vui lòng đăng nhập để tiếp tục!');
-            toast.error('Vui lòng đăng nhập để tiếp tục!');
+            setError('Please log in to continue!');
+            toast.error('Please log in to continue!');
             setLoading(false);
             return;
         }
@@ -114,11 +114,11 @@ function AddBlog() {
                     'Content-Type': 'multipart/form-data',
                 },
             });
-            toast.success('Thêm bài viết thành công!');
+            toast.success('Add Blog Post thanh cong!');
             navigate('/admin/blogs');
         } catch (error) {
-            setError('Lỗi khi thêm bài viết: ' + (error.response?.data?.message || error.message));
-            toast.error('Lỗi khi thêm bài viết: ' + (error.response?.data?.message || error.message));
+            setError('Error while adding blog post: ' + (error.response?.data?.message || error.message));
+            toast.error('Error while adding blog post: ' + (error.response?.data?.message || error.message));
         } finally {
             setLoading(false);
         }
@@ -126,12 +126,12 @@ function AddBlog() {
 
     return (
         <Container className="mt-5 editor-container">
-            <h2>THÊM BÀI VIẾT</h2>
+            <h2>ADD BLOG POST</h2>
             {loading && <Spinner animation="border" />}
             {error && <Alert variant="danger">{error}</Alert>}
             <Form onSubmit={handleSubmit}>
                 <Form.Group className="mb-3">
-                    <Form.Label>Tiêu đề</Form.Label>
+                    <Form.Label>Title</Form.Label>
                     <Form.Control
                         type="text"
                         name="title"
@@ -142,7 +142,7 @@ function AddBlog() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Nội dung</Form.Label>
+                    <Form.Label>Content</Form.Label>
                     <Editor
                         editorState={editorState}
                         onEditorStateChange={onEditorStateChange}
@@ -165,7 +165,7 @@ function AddBlog() {
                                         });
                                         return { data: { link: response.data.url } };
                                     } catch (error) {
-                                        toast.error('Lỗi khi upload hình ảnh: ' + (error.response?.data?.message || error.message));
+                                        toast.error('Error while uploading image: ' + (error.response?.data?.message || error.message));
                                         return { data: { link: '' } };
                                     }
                                 },
@@ -177,7 +177,7 @@ function AddBlog() {
                     />
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Danh mục</Form.Label>
+                    <Form.Label>Category</Form.Label>
                     <Form.Select
                         name="category"
                         value={blog.category}
@@ -185,7 +185,7 @@ function AddBlog() {
                         required
                         disabled={loading}
                     >
-                        <option value="">Chọn danh mục</option>
+                        <option value="">Select Category</option>
                         {eventTypes.length > 0 ? (
                             eventTypes.map((type) => (
                                 <option key={type._id} value={type.name}>
@@ -193,24 +193,24 @@ function AddBlog() {
                                 </option>
                             ))
                         ) : (
-                            <option disabled>Không có danh mục nào</option>
+                            <option disabled>No categories available</option>
                         )}
                     </Form.Select>
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Trạng thái</Form.Label>
+                    <Form.Label>Status</Form.Label>
                     <Form.Select
                         name="status"
                         value={blog.status}
                         onChange={handleInputChange}
                         disabled={loading}
                     >
-                        <option value="pending">Đang chờ phê duyệt</option>
-                        <option value="approved">Đã phê duyệt</option>
+                        <option value="pending">Pending Approval</option>
+                        <option value="approved">Approved</option>
                     </Form.Select>
                 </Form.Group>
                 <Form.Group className="mb-3">
-                    <Form.Label>Hình ảnh thumbnail</Form.Label>
+                    <Form.Label>Thumbnail Image</Form.Label>
                     <Form.Control
                         type="file"
                         name="image"
@@ -219,10 +219,10 @@ function AddBlog() {
                     />
                 </Form.Group>
                 <Button variant="secondary" onClick={() => navigate('/admin/blogs')} className="me-2" disabled={loading}>
-                    Quay lại
+                    Back
                 </Button>
                 <Button variant="primary" type="submit" disabled={loading}>
-                    {loading ? 'Đang thêm...' : 'Thêm bài viết'}
+                    {loading ? 'Adding...' : 'Add Blog Post'}
                 </Button>
             </Form>
             <ToastContainer position="top-right" autoClose={3000} />

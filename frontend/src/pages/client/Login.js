@@ -1,12 +1,44 @@
-import React, { useState } from 'react';
-import { Container, Row, Col, Form, Button, Tabs, Tab, Alert } from 'react-bootstrap';
+import React, { useMemo, useState } from 'react';
+import { Container, Row, Col, Form, Button, Tabs, Tab, Alert, InputGroup, Spinner } from 'react-bootstrap';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
+import {
+    FaArrowRight,
+    FaCalendarCheck,
+    FaCheckCircle,
+    FaEnvelope,
+    FaEye,
+    FaEyeSlash,
+    FaLock,
+    FaMapMarkerAlt,
+    FaPhoneAlt,
+    FaShieldAlt,
+    FaUser,
+    FaUserPlus,
+} from 'react-icons/fa';
 import 'react-toastify/dist/ReactToastify.css';
 import '../../assets/styles/Client.css';
+import Conference from '../../assets/images/conference.jpg';
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phonePattern = /^\+?[\d\s().-]{7,20}$/;
+
+const authMessageMap = {
+    'Username phai co it nhat 3 ky tu': 'Username must be at least 3 characters.',
+    'Phone Number khong hop le': 'Please enter a valid phone number.',
+    'Username da ton tai': 'Username already exists.',
+    'Login that bai': 'Login failed. Please try again.',
+    'Sign Up that bai': 'Sign up failed. Please try again.',
+};
+
+const getEnglishAuthMessage = (message, fallback) => {
+    if (!message) return fallback;
+    return authMessageMap[message] || message;
+};
 
 function Login() {
+    const [activeTab, setActiveTab] = useState('login');
     const [loginData, setLoginData] = useState({ email: '', password: '' });
     const [signupData, setSignupData] = useState({
         username: '',
@@ -17,263 +49,390 @@ function Login() {
         phone: '',
         address: '',
     });
+    const [showLoginPassword, setShowLoginPassword] = useState(false);
+    const [showSignupPassword, setShowSignupPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const navigate = useNavigate();
 
-    // Xử lý đăng nhập
-    const handleLoginSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
+    const signupProgress = useMemo(() => {
+        const requiredFields = ['username', 'fullName', 'email', 'password', 'confirmPassword'];
+        const completed = requiredFields.filter((field) => signupData[field]).length;
+        return Math.round((completed / requiredFields.length) * 100);
+    }, [signupData]);
 
-        // Validation
-        if (!loginData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginData.email)) {
-            setError('Email không hợp lệ');
-            toast.error('Email không hợp lệ');
-            return;
-        }
-        if (!loginData.password || loginData.password.length < 6) {
-            setError('Mật khẩu phải có ít nhất 6 ký tự');
-            toast.error('Mật khẩu phải có ít nhất 6 ký tự');
-            return;
-        }
+    const setAuthSession = (token, user) => {
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+    };
 
-        try {
-            const response = await axios.post('http://localhost:5000/api/auth/login', {
-                email: loginData.email,
-                password: loginData.password,
-            });
-
-            const { token, user } = response.data;
-            localStorage.setItem('token', token);
-            localStorage.setItem('user', JSON.stringify(user));
-            toast.success('Đăng nhập thành công!');
-
-            // Chuyển hướng dựa trên vai trò
-            if (user.role === 'admin') {
-                navigate('/admin/dashboard');
-            } else if (user.role === 'staff') {
-                navigate('/staff/dashboard');
-            } else {
-                navigate('/account');
-            }
-        } catch (error) {
-            setError(error.response?.data?.message || 'Đăng nhập thất bại');
-            toast.error(error.response?.data?.message || 'Đăng nhập thất bại');
+    const routeUser = (user) => {
+        if (user.role === 'admin') {
+            navigate('/admin/dashboard');
+        } else if (user.role === 'staff') {
+            navigate('/staff/dashboard');
+        } else {
+            navigate('/account');
         }
     };
 
-    // Xử lý đăng ký
-    const handleSignupSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
+    const validateLogin = () => {
+        if (!loginData.email || !emailPattern.test(loginData.email)) {
+            return 'Please enter a valid email address.';
+        }
+        if (!loginData.password || loginData.password.length < 6) {
+            return 'Password must be at least 6 characters.';
+        }
+        return '';
+    };
 
-        // Validation
+    const validateSignup = () => {
         if (!signupData.username || signupData.username.length < 3) {
-            setError('Tên người dùng phải có ít nhất 3 ký tự');
-            toast.error('Tên người dùng phải có ít nhất 3 ký tự');
-            return;
+            return 'Username must be at least 3 characters.';
         }
         if (!signupData.fullName || signupData.fullName.length < 3) {
-            setError('Họ và tên phải có ít nhất 3 ký tự');
-            toast.error('Họ và tên phải có ít nhất 3 ký tự');
-            return;
+            return 'Full name must be at least 3 characters.';
         }
-        if (!signupData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signupData.email)) {
-            setError('Email không hợp lệ');
-            toast.error('Email không hợp lệ');
-            return;
+        if (!signupData.email || !emailPattern.test(signupData.email)) {
+            return 'Please enter a valid email address.';
         }
         if (!signupData.password || signupData.password.length < 6) {
-            setError('Mật khẩu phải có ít nhất 6 ký tự');
-            toast.error('Mật khẩu phải có ít nhất 6 ký tự');
-            return;
+            return 'Password must be at least 6 characters.';
         }
         if (signupData.password !== signupData.confirmPassword) {
-            setError('Mật khẩu xác nhận không khớp!');
-            toast.error('Mật khẩu xác nhận không khớp!');
-            return;
+            return 'Password confirmation does not match.';
         }
-        if (signupData.phone && !/^(0[1-9][0-9]{8,9})$/.test(signupData.phone)) {
-            setError('Số điện thoại không hợp lệ');
-            toast.error('Số điện thoại không hợp lệ');
+        if (signupData.phone && !phonePattern.test(signupData.phone.trim())) {
+            return 'Please enter a valid phone number.';
+        }
+        return '';
+    };
+
+    const handleLoginSubmit = async (e) => {
+        e.preventDefault();
+        const validationError = validateLogin();
+        setError('');
+
+        if (validationError) {
+            setError(validationError);
+            toast.error(validationError);
             return;
         }
 
+        setLoading(true);
+        try {
+            const response = await axios.post('http://localhost:5000/api/auth/login', loginData);
+            const { token, user } = response.data;
+            setAuthSession(token, user);
+            toast.success('Login successful.');
+            routeUser(user);
+        } catch (error) {
+            const message = getEnglishAuthMessage(
+                error.response?.data?.message,
+                'Login failed. Please try again.'
+            );
+            setError(message);
+            toast.error(message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSignupSubmit = async (e) => {
+        e.preventDefault();
+        const validationError = validateSignup();
+        setError('');
+
+        if (validationError) {
+            setError(validationError);
+            toast.error(validationError);
+            return;
+        }
+
+        setLoading(true);
         try {
             const response = await axios.post('http://localhost:5000/api/auth/register', signupData);
             const { token, user } = response.data;
-            localStorage.setItem('token', token);
-            localStorage.setItem('user', JSON.stringify(user));
-            toast.success('Đăng ký thành công!');
+            setAuthSession(token, user);
+            toast.success('Account created successfully.');
             navigate('/account');
         } catch (error) {
-            setError(error.response?.data?.message || 'Đăng ký thất bại');
-            toast.error(error.response?.data?.message || 'Đăng ký thất bại');
+            const message = getEnglishAuthMessage(
+                error.response?.data?.message,
+                'Sign up failed. Please try again.'
+            );
+            setError(message);
+            toast.error(message);
+        } finally {
+            setLoading(false);
         }
     };
 
-    // Xử lý đăng xuất
-    const handleLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        toast.success('Đăng xuất thành công!');
-        navigate('/login');
-    };
+    const passwordToggle = (visible, onClick, label) => (
+        <Button
+            type="button"
+            variant="outline-secondary"
+            className="password-toggle"
+            onClick={onClick}
+            aria-label={label}
+        >
+            {visible ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+        </Button>
+    );
 
     return (
-        <div className="login-page">
-            <ToastContainer />
-            <section className="login-form-section">
+        <main className="premium-page auth-page">
+            <ToastContainer position="top-right" />
+            <section
+                className="auth-section"
+                style={{ backgroundImage: `linear-gradient(90deg, rgba(8, 16, 33, 0.9), rgba(8, 16, 33, 0.54)), url(${Conference})` }}
+                aria-labelledby="auth-title"
+            >
                 <Container>
-                    <Row className="justify-content-center">
-                        <Col md={6}>
-                            {error && <Alert variant="danger">{error}</Alert>}
-                            <Tabs defaultActiveKey="login" id="auth-tabs" className="mb-4">
-                                <Tab eventKey="login" title="Đăng nhập">
-                                    <Form onSubmit={handleLoginSubmit}>
-                                        <Form.Group className="mb-3" controlId="loginEmail">
-                                            <Form.Control
-                                                type="email"
-                                                placeholder="Nhập email"
-                                                value={loginData.email}
-                                                onChange={(e) =>
-                                                    setLoginData({ ...loginData, email: e.target.value })
-                                                }
-                                                required
-                                            />
-                                        </Form.Group>
+                    <Row className="align-items-center g-5">
+                        <Col lg={5}>
+                            <div className="auth-copy">
+                                <span className="section-kicker">Client access</span>
+                                <h1 id="auth-title">Manage bookings and event requests in one secure place.</h1>
+                                <p>
+                                    Sign in to view your EventPro account, track booking requests, and keep your
+                                    event planning details organized.
+                                </p>
+                                <div className="auth-benefits">
+                                    <p><FaShieldAlt aria-hidden="true" /> Secure customer and admin routing</p>
+                                    <p><FaCalendarCheck aria-hidden="true" /> Faster booking follow-up</p>
+                                    <p><FaCheckCircle aria-hidden="true" /> Professional event planning records</p>
+                                </div>
+                                <Button as={Link} to="/booking" className="premium-btn light">
+                                    Book an event <FaArrowRight aria-hidden="true" />
+                                </Button>
+                            </div>
+                        </Col>
+                        <Col lg={7}>
+                            <div className="auth-panel">
+                                <div className="auth-panel-header">
+                                    <div>
+                                        <span className="section-kicker">{activeTab === 'login' ? 'Welcome back' : 'Create account'}</span>
+                                        <h2>{activeTab === 'login' ? 'Sign in to EventPro' : 'Join EventPro as a client'}</h2>
+                                    </div>
+                                    {activeTab === 'signup' && (
+                                        <div className="progress-badge">{signupProgress}%</div>
+                                    )}
+                                </div>
 
-                                        <Form.Group className="mb-3" controlId="loginPassword">
-                                            <Form.Control
-                                                type="password"
-                                                placeholder="Nhập mật khẩu"
-                                                value={loginData.password}
-                                                onChange={(e) =>
-                                                    setLoginData({ ...loginData, password: e.target.value })
-                                                }
-                                                required
-                                            />
-                                        </Form.Group>
+                                {error && <Alert variant="danger" className="auth-alert">{error}</Alert>}
 
-                                        <div className="text-center">
-                                            <Button type="submit" className="auth-button">
-                                                Đăng nhập
+                                <Tabs
+                                    activeKey={activeTab}
+                                    onSelect={(key) => {
+                                        setActiveTab(key || 'login');
+                                        setError('');
+                                    }}
+                                    id="auth-tabs"
+                                    className="auth-tabs"
+                                    fill
+                                >
+                                    <Tab eventKey="login" title={<span><FaLock aria-hidden="true" /> Login</span>}>
+                                        <Form onSubmit={handleLoginSubmit} className="auth-form">
+                                            <Form.Group className="mb-3" controlId="loginEmail">
+                                                <Form.Label>Email address</Form.Label>
+                                                <InputGroup>
+                                                    <InputGroup.Text><FaEnvelope aria-hidden="true" /></InputGroup.Text>
+                                                    <Form.Control
+                                                        type="email"
+                                                        placeholder="name@company.com"
+                                                        value={loginData.email}
+                                                        onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                                                        required
+                                                        autoComplete="email"
+                                                        disabled={loading}
+                                                    />
+                                                </InputGroup>
+                                            </Form.Group>
+
+                                            <Form.Group className="mb-3" controlId="loginPassword">
+                                                <Form.Label>Password</Form.Label>
+                                                <InputGroup>
+                                                    <InputGroup.Text><FaLock aria-hidden="true" /></InputGroup.Text>
+                                                    <Form.Control
+                                                        type={showLoginPassword ? 'text' : 'password'}
+                                                        placeholder="Enter password"
+                                                        value={loginData.password}
+                                                        onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                                                        required
+                                                        autoComplete="current-password"
+                                                        disabled={loading}
+                                                    />
+                                                    {passwordToggle(showLoginPassword, () => setShowLoginPassword((value) => !value), 'Toggle login password visibility')}
+                                                </InputGroup>
+                                            </Form.Group>
+
+                                            <div className="auth-form-row">
+                                                <Form.Check type="checkbox" label="Remember this device" />
+                                                <Link to="/contact">Need help?</Link>
+                                            </div>
+
+                                            <Button type="submit" className="premium-btn submit-btn" disabled={loading}>
+                                                {loading && activeTab === 'login' ? (
+                                                    <>
+                                                        <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
+                                                        Signing in
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        Login <FaArrowRight aria-hidden="true" />
+                                                    </>
+                                                )}
                                             </Button>
-                                        </div>
-                                    </Form>
-                                </Tab>
+                                        </Form>
+                                    </Tab>
 
-                                <Tab eventKey="signup" title="Đăng ký">
-                                    <Form onSubmit={handleSignupSubmit}>
-                                        <Form.Group className="mb-3" controlId="signupUsername">
-                                            <Form.Control
-                                                type="text"
-                                                placeholder="Nhập tên người dùng"
-                                                value={signupData.username}
-                                                onChange={(e) =>
-                                                    setSignupData({ ...signupData, username: e.target.value })
-                                                }
-                                                required
-                                            />
-                                        </Form.Group>
+                                    <Tab eventKey="signup" title={<span><FaUserPlus aria-hidden="true" /> Sign up</span>}>
+                                        <Form onSubmit={handleSignupSubmit} className="auth-form">
+                                            <Row className="g-3">
+                                                <Col md={6}>
+                                                    <Form.Group controlId="signupUsername">
+                                                        <Form.Label>Username</Form.Label>
+                                                        <InputGroup>
+                                                            <InputGroup.Text><FaUser aria-hidden="true" /></InputGroup.Text>
+                                                            <Form.Control
+                                                                type="text"
+                                                                placeholder="username"
+                                                                value={signupData.username}
+                                                                onChange={(e) => setSignupData({ ...signupData, username: e.target.value })}
+                                                                required
+                                                                autoComplete="username"
+                                                                disabled={loading}
+                                                            />
+                                                        </InputGroup>
+                                                    </Form.Group>
+                                                </Col>
+                                                <Col md={6}>
+                                                    <Form.Group controlId="signupFullName">
+                                                        <Form.Label>Full name</Form.Label>
+                                                        <InputGroup>
+                                                            <InputGroup.Text><FaUser aria-hidden="true" /></InputGroup.Text>
+                                                            <Form.Control
+                                                                type="text"
+                                                                placeholder="Full name"
+                                                                value={signupData.fullName}
+                                                                onChange={(e) => setSignupData({ ...signupData, fullName: e.target.value })}
+                                                                required
+                                                                autoComplete="name"
+                                                                disabled={loading}
+                                                            />
+                                                        </InputGroup>
+                                                    </Form.Group>
+                                                </Col>
+                                                <Col md={6}>
+                                                    <Form.Group controlId="signupEmail">
+                                                        <Form.Label>Email address</Form.Label>
+                                                        <InputGroup>
+                                                            <InputGroup.Text><FaEnvelope aria-hidden="true" /></InputGroup.Text>
+                                                            <Form.Control
+                                                                type="email"
+                                                                placeholder="name@company.com"
+                                                                value={signupData.email}
+                                                                onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
+                                                                required
+                                                                autoComplete="email"
+                                                                disabled={loading}
+                                                            />
+                                                        </InputGroup>
+                                                    </Form.Group>
+                                                </Col>
+                                                <Col md={6}>
+                                                    <Form.Group controlId="signupPhone">
+                                                        <Form.Label>Phone</Form.Label>
+                                                        <InputGroup>
+                                                            <InputGroup.Text><FaPhoneAlt aria-hidden="true" /></InputGroup.Text>
+                                                            <Form.Control
+                                                                type="tel"
+                                                                placeholder="Optional"
+                                                                value={signupData.phone}
+                                                                onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
+                                                                autoComplete="tel"
+                                                                disabled={loading}
+                                                            />
+                                                        </InputGroup>
+                                                    </Form.Group>
+                                                </Col>
+                                                <Col md={6}>
+                                                    <Form.Group controlId="signupPassword">
+                                                        <Form.Label>Password</Form.Label>
+                                                        <InputGroup>
+                                                            <InputGroup.Text><FaLock aria-hidden="true" /></InputGroup.Text>
+                                                            <Form.Control
+                                                                type={showSignupPassword ? 'text' : 'password'}
+                                                                placeholder="Minimum 6 characters"
+                                                                value={signupData.password}
+                                                                onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
+                                                                required
+                                                                autoComplete="new-password"
+                                                                disabled={loading}
+                                                            />
+                                                            {passwordToggle(showSignupPassword, () => setShowSignupPassword((value) => !value), 'Toggle signup password visibility')}
+                                                        </InputGroup>
+                                                    </Form.Group>
+                                                </Col>
+                                                <Col md={6}>
+                                                    <Form.Group controlId="signupConfirmPassword">
+                                                        <Form.Label>Confirm password</Form.Label>
+                                                        <InputGroup>
+                                                            <InputGroup.Text><FaLock aria-hidden="true" /></InputGroup.Text>
+                                                            <Form.Control
+                                                                type={showConfirmPassword ? 'text' : 'password'}
+                                                                placeholder="Repeat password"
+                                                                value={signupData.confirmPassword}
+                                                                onChange={(e) => setSignupData({ ...signupData, confirmPassword: e.target.value })}
+                                                                required
+                                                                autoComplete="new-password"
+                                                                disabled={loading}
+                                                            />
+                                                            {passwordToggle(showConfirmPassword, () => setShowConfirmPassword((value) => !value), 'Toggle confirm password visibility')}
+                                                        </InputGroup>
+                                                    </Form.Group>
+                                                </Col>
+                                                <Col xs={12}>
+                                                    <Form.Group controlId="signupAddress">
+                                                        <Form.Label>Address</Form.Label>
+                                                        <InputGroup>
+                                                            <InputGroup.Text><FaMapMarkerAlt aria-hidden="true" /></InputGroup.Text>
+                                                            <Form.Control
+                                                                type="text"
+                                                                placeholder="Optional company or billing address"
+                                                                value={signupData.address}
+                                                                onChange={(e) => setSignupData({ ...signupData, address: e.target.value })}
+                                                                autoComplete="street-address"
+                                                                disabled={loading}
+                                                            />
+                                                        </InputGroup>
+                                                    </Form.Group>
+                                                </Col>
+                                            </Row>
 
-                                        <Form.Group className="mb-3" controlId="signupFullName">
-                                            <Form.Control
-                                                type="text"
-                                                placeholder="Nhập họ và tên"
-                                                value={signupData.fullName}
-                                                onChange={(e) =>
-                                                    setSignupData({ ...signupData, fullName: e.target.value })
-                                                }
-                                                required
-                                            />
-                                        </Form.Group>
-
-                                        <Form.Group className="mb-3" controlId="signupEmail">
-                                            <Form.Control
-                                                type="email"
-                                                placeholder="Nhập email"
-                                                value={signupData.email}
-                                                onChange={(e) =>
-                                                    setSignupData({ ...signupData, email: e.target.value })
-                                                }
-                                                required
-                                            />
-                                        </Form.Group>
-
-                                        <Form.Group className="mb-3" controlId="signupPassword">
-                                            <Form.Control
-                                                type="password"
-                                                placeholder="Nhập mật khẩu"
-                                                value={signupData.password}
-                                                onChange={(e) =>
-                                                    setSignupData({ ...signupData, password: e.target.value })
-                                                }
-                                                required
-                                            />
-                                        </Form.Group>
-
-                                        <Form.Group className="mb-3" controlId="signupConfirmPassword">
-                                            <Form.Control
-                                                type="password"
-                                                placeholder="Xác nhận mật khẩu"
-                                                value={signupData.confirmPassword}
-                                                onChange={(e) =>
-                                                    setSignupData({
-                                                        ...signupData,
-                                                        confirmPassword: e.target.value,
-                                                    })
-                                                }
-                                                required
-                                            />
-                                        </Form.Group>
-
-                                        <Form.Group className="mb-3" controlId="signupPhone">
-                                            <Form.Control
-                                                type="text"
-                                                placeholder="Nhập số điện thoại (tùy chọn)"
-                                                value={signupData.phone}
-                                                onChange={(e) =>
-                                                    setSignupData({ ...signupData, phone: e.target.value })
-                                                }
-                                            />
-                                        </Form.Group>
-
-                                        <Form.Group className="mb-3" controlId="signupAddress">
-                                            <Form.Control
-                                                type="text"
-                                                placeholder="Nhập địa chỉ (tùy chọn)"
-                                                value={signupData.address}
-                                                onChange={(e) =>
-                                                    setSignupData({ ...signupData, address: e.target.value })
-                                                }
-                                            />
-                                        </Form.Group>
-
-                                        <div className="text-center">
-                                            <Button type="submit" className="auth-button">
-                                                Đăng ký
+                                            <Button type="submit" className="premium-btn submit-btn" disabled={loading}>
+                                                {loading && activeTab === 'signup' ? (
+                                                    <>
+                                                        <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
+                                                        Creating account
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        Create account <FaArrowRight aria-hidden="true" />
+                                                    </>
+                                                )}
                                             </Button>
-                                        </div>
-                                    </Form>
-                                </Tab>
-                            </Tabs>
+                                        </Form>
+                                    </Tab>
+                                </Tabs>
+                            </div>
                         </Col>
                     </Row>
                 </Container>
             </section>
-
-            <footer className="login-footer">
-                <Container className="text-center">
-                    <p>© 2025 XoanDev. All Rights Reserved.</p>
-                    {localStorage.getItem('token') && (
-                        <Button variant="link" onClick={handleLogout}>
-                            Đăng xuất
-                        </Button>
-                    )}
-                </Container>
-            </footer>
-        </div>
+        </main>
     );
 }
 

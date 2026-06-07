@@ -1,37 +1,37 @@
 const mongoose = require('mongoose');
 
-// Hàm kết nối tới MongoDB
+// Connect to MongoDB
 const connectDB = async () => {
     try {
-        // Kiểm tra biến môi trường MONGO_URI
+        // Check the MONGO_URI environment variable
         if (!process.env.MONGO_URI) {
-            throw new Error('MONGO_URI không được định nghĩa trong file .env');
+            throw new Error('MONGO_URI is not defined in the .env file');
         }
 
-        // Kết nối tới MongoDB
+        // Connect to MongoDB
         await mongoose.connect(process.env.MONGO_URI, {
-            // Không cần useNewUrlParser và useUnifiedTopology nữa
-            // Thêm các tùy chọn mới nếu cần
-            serverSelectionTimeoutMS: 5000, // Thời gian chờ chọn server (5 giây)
-            connectTimeoutMS: 10000, // Thời gian chờ kết nối (10 giây)
+            // useNewUrlParser and useUnifiedTopology are no longer needed
+            // Add new options if needed
+            serverSelectionTimeoutMS: 5000, // Server selection timeout (5 seconds)
+            connectTimeoutMS: 10000, // Connection timeout (10 seconds)
         });
 
         console.log('MongoDB connected successfully');
     } catch (error) {
         console.error('MongoDB connection error:', error.message);
-        // Thử kết nối lại sau 5 giây nếu thất bại
+        // Retry the connection after 5 seconds if it fails
         setTimeout(connectDB, 5000);
-        throw error; // Ném lỗi để xử lý ở nơi gọi
+        throw error; // Throw the error so the caller can handle it
     }
 };
 
-// Xử lý sự kiện ngắt kết nối
+// Handle disconnect events
 mongoose.connection.on('disconnected', () => {
     console.log('MongoDB disconnected! Attempting to reconnect...');
     connectDB();
 });
 
-// Xử lý sự kiện lỗi
+// Handle error events
 mongoose.connection.on('error', (error) => {
     console.error('MongoDB error:', error.message);
 });

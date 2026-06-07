@@ -57,11 +57,11 @@ function CustomerAccount() {
         }
       );
       localStorage.setItem('user', JSON.stringify({ ...user, ...response.data }));
-      setSuccess('Cập nhật thông tin thành công!');
-      toast.success('Cập nhật thông tin thành công!');
+      setSuccess('Update thong tin thanh cong!');
+      toast.success('Update thong tin thanh cong!');
       setEditMode(false);
     } catch (error) {
-      setError(error.response?.data?.message || 'Cập nhật thất bại');
+      setError(error.response?.data?.message || 'Update that bai');
     }
   };
 
@@ -70,7 +70,7 @@ function CustomerAccount() {
     setError('');
     setSuccess('');
     if (passwordData.newPassword !== passwordData.confirmNewPassword) {
-      setError('Mật khẩu mới và xác nhận mật khẩu không khớp!');
+      setError('New Password va xac nhan mat khau khong khop!');
       return;
     }
 
@@ -87,15 +87,15 @@ function CustomerAccount() {
           },
         }
       );
-      setSuccess('Đổi mật khẩu thành công!');
-      toast.success('Đổi mật khẩu thành công!');
+      setSuccess('Change Password thanh cong!');
+      toast.success('Change Password thanh cong!');
       setPasswordData({
         currentPassword: '',
         newPassword: '',
         confirmNewPassword: '',
       });
     } catch (error) {
-      setError(error.response?.data?.message || 'Đổi mật khẩu thất bại');
+      setError(error.response?.data?.message || 'Change Password that bai');
     }
   };
 
@@ -107,9 +107,9 @@ function CustomerAccount() {
         <Row className="mb-4">
           <Col>
             <div className="d-flex justify-content-between align-items-center">
-              <h2 className="text-primary">Tài khoản của bạn</h2>
+              <h2 className="text-primary">Your Account</h2>
               <Button variant="danger" onClick={handleLogout}>
-                Đăng xuất
+                Logout
               </Button>
             </div>
           </Col>
@@ -127,7 +127,7 @@ function CustomerAccount() {
                     className="rounded-circle mb-3 avatar-img"
                     style={{ width: '120px', height: '120px' }}
                   />
-                  <h4>{user?.fullName || 'Chưa cập nhật'}</h4>
+                  <h4>{user?.fullName || 'Not updated'}</h4>
                   <p className="text-muted">{user?.role}</p>
                 </div>
 
@@ -135,12 +135,12 @@ function CustomerAccount() {
                 {success && <Alert variant="success">{success}</Alert>}
 
                 <Tabs defaultActiveKey="profile" id="account-tabs" className="mb-4">
-                  {/* Tab Thông tin tài khoản */}
-                  <Tab eventKey="profile" title="Thông tin tài khoản">
+                  {/* Tab Account Information */}
+                  <Tab eventKey="profile" title="Account Information">
                     {editMode ? (
                       <Form onSubmit={handleUpdateProfile}>
                         <Form.Group className="mb-3" controlId="formFullName">
-                          <Form.Label>Họ và tên</Form.Label>
+                          <Form.Label>Full Name</Form.Label>
                           <Form.Control
                             type="text"
                             name="fullName"
@@ -163,10 +163,10 @@ function CustomerAccount() {
 
                         <div className="d-flex justify-content-between">
                           <Button variant="secondary" onClick={handleEditToggle}>
-                            Hủy
+                            Cancel
                           </Button>
                           <Button variant="primary" type="submit">
-                            Lưu thay đổi
+                            Save Changes
                           </Button>
                         </div>
                       </Form>
@@ -176,24 +176,24 @@ function CustomerAccount() {
                           <strong>Email:</strong> {user?.email}
                         </p>
                         <p>
-                          <strong>Họ và tên:</strong>{' '}
-                          {user?.fullName || 'Chưa cập nhật'}
+                          <strong>Full Name:</strong>{' '}
+                          {user?.fullName || 'Not updated'}
                         </p>
                         <p>
-                          <strong>Vai trò:</strong> {user?.role}
+                          <strong>Role:</strong> {user?.role}
                         </p>
                         <Button variant="outline-primary" onClick={handleEditToggle}>
-                          Chỉnh sửa thông tin
+                          Edit Information
                         </Button>
                       </div>
                     )}
                   </Tab>
 
-                  {/* Tab Đổi mật khẩu */}
-                  <Tab eventKey="password" title="Đổi mật khẩu">
+                  {/* Tab Change Password */}
+                  <Tab eventKey="password" title="Change Password">
                     <Form onSubmit={handleChangePassword}>
                       <Form.Group className="mb-3" controlId="formCurrentPassword">
-                        <Form.Label>Mật khẩu hiện tại</Form.Label>
+                        <Form.Label>Current Password</Form.Label>
                         <Form.Control
                           type="password"
                           name="currentPassword"
@@ -204,7 +204,7 @@ function CustomerAccount() {
                       </Form.Group>
 
                       <Form.Group className="mb-3" controlId="formNewPassword">
-                        <Form.Label>Mật khẩu mới</Form.Label>
+                        <Form.Label>New Password</Form.Label>
                         <Form.Control
                           type="password"
                           name="newPassword"
@@ -215,7 +215,7 @@ function CustomerAccount() {
                       </Form.Group>
 
                       <Form.Group className="mb-3" controlId="formConfirmNewPassword">
-                        <Form.Label>Xác nhận mật khẩu mới</Form.Label>
+                        <Form.Label>Confirm New Password</Form.Label>
                         <Form.Control
                           type="password"
                           name="confirmNewPassword"
@@ -226,7 +226,7 @@ function CustomerAccount() {
                       </Form.Group>
 
                       <Button variant="primary" type="submit">
-                        Đổi mật khẩu
+                        Change Password
                       </Button>
                     </Form>
                   </Tab>
@@ -240,7 +240,7 @@ function CustomerAccount() {
       {/* Footer */}
       <footer className="login-footer bg-dark text-white py-3 mt-auto">
         <Container className="text-center">
-          <p>© 2025 XoanDev. All Rights Reserved.</p>
+          <p>© 2025 DeletenDev. All Rights Reserved.</p>
           <p>Contact: xoandev@gmail.com | 08xxxx</p>
         </Container>
       </footer>

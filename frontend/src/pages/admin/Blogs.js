@@ -3,8 +3,8 @@ import { Container, Table, Button, Modal, Form } from 'react-bootstrap';
 
 function AdminBlogs() {
     const [blogs, setBlogs] = useState([
-        { id: 1, title: 'Top Event Trends 2025', date: '20/03/2025', category: 'Sự kiện' },
-        { id: 2, title: 'How to Plan a Wedding', date: '15/03/2025', category: 'Hướng dẫn' },
+        { id: 1, title: 'Top Event Trends 2025', date: '20/03/2025', category: 'Event' },
+        { id: 2, title: 'How to Plan a Wedding', date: '15/03/2025', category: 'Huong dan' },
     ]);
 
     const [showModal, setShowModal] = useState(false);
@@ -18,18 +18,18 @@ function AdminBlogs() {
 
     return (
         <Container>
-            <h2 className="mb-4">Quản lý bài viết</h2>
+            <h2 className="mb-4">Blog Management</h2>
             <Button variant="primary" className="mb-4" onClick={() => setShowModal(true)}>
-                Thêm bài viết
+                Add Blog Post
             </Button>
             <Table striped bordered hover className="admin-table">
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Tiêu đề</th>
-                        <th>Ngày đăng</th>
-                        <th>Danh mục</th>
-                        <th>Hành động</th>
+                        <th>Title</th>
+                        <th>Publish Date</th>
+                        <th>Category</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -41,10 +41,10 @@ function AdminBlogs() {
                             <td>{blog.category}</td>
                             <td>
                                 <Button variant="warning" size="sm">
-                                    Sửa
+                                    Edit
                                 </Button>{' '}
                                 <Button variant="danger" size="sm">
-                                    Xóa
+                                    Delete
                                 </Button>
                             </td>
                         </tr>
@@ -52,15 +52,15 @@ function AdminBlogs() {
                 </tbody>
             </Table>
 
-            {/* Modal Thêm bài viết */}
+            {/* Modal Add Blog Post */}
             <Modal show={showModal} onHide={() => setShowModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Thêm bài viết</Modal.Title>
+                    <Modal.Title>Add Blog Post</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form className="admin-form">
                         <Form.Group className="mb-3">
-                            <Form.Label>Tiêu đề</Form.Label>
+                            <Form.Label>Title</Form.Label>
                             <Form.Control
                                 type="text"
                                 value={newBlog.title}
@@ -69,7 +69,7 @@ function AdminBlogs() {
                             />
                         </Form.Group>
                         <Form.Group className="mb-3">
-                            <Form.Label>Ngày đăng</Form.Label>
+                            <Form.Label>Publish Date</Form.Label>
                             <Form.Control
                                 type="date"
                                 value={newBlog.date}
@@ -78,7 +78,7 @@ function AdminBlogs() {
                             />
                         </Form.Group>
                         <Form.Group className="mb-3">
-                            <Form.Label>Danh mục</Form.Label>
+                            <Form.Label>Category</Form.Label>
                             <Form.Control
                                 type="text"
                                 value={newBlog.category}
@@ -90,10 +90,10 @@ function AdminBlogs() {
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={() => setShowModal(false)}>
-                        Đóng
+                        Dong
                     </Button>
                     <Button variant="primary" onClick={handleAddBlog}>
-                        Thêm
+                        Add
                     </Button>
                 </Modal.Footer>
             </Modal>

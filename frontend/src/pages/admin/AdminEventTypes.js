@@ -40,9 +40,9 @@ function AdminEventTypes() {
             setTotalPages(response.data.totalPages || 1);
             setTotalEventTypes(response.data.totalEventTypes || 0);
         } catch (error) {
-            console.error('Lỗi khi lấy danh sách loại sự kiện:', error);
-            setError('Lấy danh sách loại sự kiện thất bại. Vui lòng thử lại.');
-            toast.error('Lấy danh sách loại sự kiện thất bại');
+            console.error('Error while loading event types:', error);
+            setError('Failed to load event types. Please try again.');
+            toast.error('Failed to load event types');
             setEventTypes([]);
         } finally {
             setLoading(false);
@@ -65,12 +65,12 @@ function AdminEventTypes() {
             });
             setEventTypes([...eventTypes, response.data]);
             setFormData({ typeCode: '', name: '', description: '' });
-            toast.success('Thêm loại sự kiện thành công!');
+            toast.success('Add Event Type thanh cong!');
             fetchEventTypes(currentPage);
         } catch (error) {
-            console.error('Lỗi khi thêm loại sự kiện:', error);
-            setError(error.response?.data?.message || 'Thêm loại sự kiện thất bại');
-            toast.error(error.response?.data?.message || 'Thêm loại sự kiện thất bại');
+            console.error('Error while them loai su kien:', error);
+            setError(error.response?.data?.message || 'Add Event Type that bai');
+            toast.error(error.response?.data?.message || 'Add Event Type that bai');
         } finally {
             setLoading(false);
         }
@@ -104,19 +104,19 @@ function AdminEventTypes() {
                 eventTypes.map((type) => (type._id === editFormData._id ? response.data : type))
             );
             setShowModal(false);
-            toast.success('Cập nhật loại sự kiện thành công!');
+            toast.success('Update loai su kien thanh cong!');
             fetchEventTypes(currentPage);
         } catch (error) {
-            console.error('Lỗi khi cập nhật loại sự kiện:', error);
-            setError(error.response?.data?.message || 'Cập nhật loại sự kiện thất bại');
-            toast.error(error.response?.data?.message || 'Cập nhật loại sự kiện thất bại');
+            console.error('Error while cap nhat loai su kien:', error);
+            setError(error.response?.data?.message || 'Update loai su kien that bai');
+            toast.error(error.response?.data?.message || 'Update loai su kien that bai');
         } finally {
             setLoading(false);
         }
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm('Bạn có chắc chắn muốn xóa loại sự kiện này?')) {
+        if (window.confirm('Ban co chac chan muon xoa loai su kien nay?')) {
             setLoading(true);
             try {
                 await axios.delete(`/api/event-types/${id}`, {
@@ -125,11 +125,11 @@ function AdminEventTypes() {
                     },
                 });
                 setEventTypes(eventTypes.filter((type) => type._id !== id));
-                toast.success('Xóa loại sự kiện thành công!');
+                toast.success('Delete loai su kien thanh cong!');
                 fetchEventTypes(currentPage);
             } catch (error) {
-                console.error('Lỗi khi xóa loại sự kiện:', error);
-                toast.error(error.response?.data?.message || 'Xóa loại sự kiện thất bại');
+                console.error('Error while xoa loai su kien:', error);
+                toast.error(error.response?.data?.message || 'Delete loai su kien that bai');
             } finally {
                 setLoading(false);
             }
@@ -147,9 +147,9 @@ function AdminEventTypes() {
         return (
             <div className="text-center py-5">
                 <Spinner animation="border" role="status">
-                    <span className="visually-hidden">Đang tải...</span>
+                    <span className="visually-hidden">Loading...</span>
                 </Spinner>
-                <p>Đang tải...</p>
+                <p>Loading...</p>
             </div>
         );
     }
@@ -159,7 +159,7 @@ function AdminEventTypes() {
             <ToastContainer />
             <Row>
                 <Col md={12}>
-                    <h1 className="mb-4">Quản lý loại sự kiện</h1>
+                    <h1 className="mb-4">Event Type Management</h1>
                     <Card className="admin-card mb-4">
                         <Card.Body>
                             {error && (
@@ -171,10 +171,10 @@ function AdminEventTypes() {
                                 <Row>
                                     <Col md={3}>
                                         <Form.Group>
-                                            <Form.Label>Mã loại sự kiện</Form.Label>
+                                            <Form.Label>Ma loai su kien</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Mã loại sự kiện"
+                                                placeholder="Ma loai su kien"
                                                 value={formData.typeCode}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, typeCode: e.target.value })
@@ -186,10 +186,10 @@ function AdminEventTypes() {
                                     </Col>
                                     <Col md={3}>
                                         <Form.Group>
-                                            <Form.Label>Tên loại sự kiện</Form.Label>
+                                            <Form.Label>Ten loai su kien</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Tên loại sự kiện"
+                                                placeholder="Ten loai su kien"
                                                 value={formData.name}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, name: e.target.value })
@@ -201,10 +201,10 @@ function AdminEventTypes() {
                                     </Col>
                                     <Col md={4}>
                                         <Form.Group>
-                                            <Form.Label>Mô tả</Form.Label>
+                                            <Form.Label>Mo ta</Form.Label>
                                             <Form.Control
                                                 type="text"
-                                                placeholder="Mô tả (tùy chọn)"
+                                                placeholder="Mo ta (tuy chon)"
                                                 value={formData.description}
                                                 onChange={(e) =>
                                                     setFormData({ ...formData, description: e.target.value })
@@ -215,7 +215,7 @@ function AdminEventTypes() {
                                     </Col>
                                     <Col md={2} className="d-flex align-items-end">
                                         <Button type="submit" variant="primary" disabled={loading}>
-                                            {loading ? 'Đang xử lý...' : 'Thêm loại sự kiện'}
+                                            {loading ? 'Processing...' : 'Add Event Type'}
                                         </Button>
                                     </Col>
                                 </Row>
@@ -226,7 +226,7 @@ function AdminEventTypes() {
                         <Card.Body>
                             {eventTypes.length === 0 ? (
                                 <div className="text-center py-5">
-                                    <p>Chưa có loại sự kiện nào.</p>
+                                    <p>No event types yet nao.</p>
                                 </div>
                             ) : (
                                 <>
@@ -234,10 +234,10 @@ function AdminEventTypes() {
                                         <thead>
                                             <tr>
                                                 <th>#</th>
-                                                <th>Mã loại sự kiện</th>
-                                                <th>Tên loại sự kiện</th>
-                                                <th>Mô tả</th>
-                                                <th>Hành động</th>
+                                                <th>Ma loai su kien</th>
+                                                <th>Ten loai su kien</th>
+                                                <th>Mo ta</th>
+                                                <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -250,7 +250,7 @@ function AdminEventTypes() {
                                                     <td>
                                                         <OverlayTrigger
                                                             placement="top"
-                                                            overlay={<Tooltip id="edit-tooltip">Sửa</Tooltip>}
+                                                            overlay={<Tooltip id="edit-tooltip">Edit</Tooltip>}
                                                         >
                                                             <Button
                                                                 variant="link"
@@ -263,7 +263,7 @@ function AdminEventTypes() {
                                                         </OverlayTrigger>
                                                         <OverlayTrigger
                                                             placement="top"
-                                                            overlay={<Tooltip id="delete-tooltip">Xóa</Tooltip>}
+                                                            overlay={<Tooltip id="delete-tooltip">Delete</Tooltip>}
                                                         >
                                                             <Button
                                                                 variant="link"
@@ -284,7 +284,7 @@ function AdminEventTypes() {
                                         <Row className="mt-4">
                                             <Col className="d-flex justify-content-between align-items-center">
                                                 <div>
-                                                    Tổng số loại sự kiện: {totalEventTypes}
+                                                    Total event types: {totalEventTypes}
                                                 </div>
                                                 <Pagination>
                                                     <Pagination.First
@@ -326,7 +326,7 @@ function AdminEventTypes() {
 
             <Modal show={showModal} onHide={() => setShowModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Chỉnh sửa loại sự kiện</Modal.Title>
+                    <Modal.Title>Chinh sua loai su kien</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {error && (
@@ -337,7 +337,7 @@ function AdminEventTypes() {
                     {editFormData && (
                         <Form onSubmit={handleUpdate}>
                             <Form.Group className="mb-3">
-                                <Form.Label>Mã loại sự kiện</Form.Label>
+                                <Form.Label>Ma loai su kien</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.typeCode}
@@ -349,7 +349,7 @@ function AdminEventTypes() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Tên loại sự kiện</Form.Label>
+                                <Form.Label>Ten loai su kien</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.name}
@@ -361,7 +361,7 @@ function AdminEventTypes() {
                                 />
                             </Form.Group>
                             <Form.Group className="mb-3">
-                                <Form.Label>Mô tả</Form.Label>
+                                <Form.Label>Mo ta</Form.Label>
                                 <Form.Control
                                     type="text"
                                     value={editFormData.description || ''}
@@ -372,7 +372,7 @@ function AdminEventTypes() {
                                 />
                             </Form.Group>
                             <Button variant="primary" type="submit" disabled={loading}>
-                                {loading ? 'Đang lưu...' : 'Lưu thay đổi'}
+                                {loading ? 'Saving...' : 'Save Changes'}
                             </Button>
                         </Form>
                     )}

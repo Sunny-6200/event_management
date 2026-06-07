@@ -1,6 +1,19 @@
 import React from 'react';
 import { Container, Button, Row, Col, Card, Carousel } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import {
+    FaArrowRight,
+    FaCalendarCheck,
+    FaChartLine,
+    FaCheckCircle,
+    FaHandshake,
+    FaLightbulb,
+    FaMedal,
+    FaPlay,
+    FaSearch,
+    FaStar,
+    FaUsers,
+} from 'react-icons/fa';
 import '../../assets/styles/Client.css';
 
 import VietinBankLogo from '../../assets/images/vietinbank.png';
@@ -10,12 +23,8 @@ import SamSungLogo from '../../assets/images/samsung.png';
 import SonyLogo from '../../assets/images/sony.png';
 import VietCombankLogo from '../../assets/images/vietcombank.jpeg';
 import VrbLogo from '../../assets/images/vrb.png';
-import Testimonials from '../../assets/images/testimonial-bg.png';
 import HeroEvent1 from '../../assets/images/hero-event-1.png';
 import HeroEvent2 from '../../assets/images/hero-event-2.png';
-
-
-
 import EventHome from '../../assets/images/Event_Home.png';
 import ProductLaunch from '../../assets/images/product-launch.jpg';
 import Inauguration from '../../assets/images/inauguration.jpeg';
@@ -23,232 +32,264 @@ import Groundbreaking from '../../assets/images/groundbreaking.jpg';
 import EventPerformance from '../../assets/images/event-performance.jpg';
 import Conference from '../../assets/images/conference.jpg';
 
+const services = [
+    {
+        title: 'Product Launches',
+        text: 'Launch strategy, guest journey, stage direction, media moments, and full production control.',
+        image: ProductLaunch,
+        icon: FaLightbulb,
+    },
+    {
+        title: 'Conferences & Seminars',
+        text: 'Professional agendas, speaker support, registration flows, livestream, and audience engagement.',
+        image: Conference,
+        icon: FaUsers,
+    },
+    {
+        title: 'Opening Ceremonies',
+        text: 'Formal ceremonies with protocol planning, VIP reception, ribbon moments, and brand staging.',
+        image: Inauguration,
+        icon: FaMedal,
+    },
+    {
+        title: 'Groundbreaking Events',
+        text: 'Construction milestone events with site logistics, authority coordination, and safety planning.',
+        image: Groundbreaking,
+        icon: FaHandshake,
+    },
+    {
+        title: 'Roadshows & Activation',
+        text: 'Mobile brand experiences designed for awareness, lead capture, and measurable campaign impact.',
+        image: EventPerformance,
+        icon: FaChartLine,
+    },
+    {
+        title: 'Gala & Performance',
+        text: 'Premium entertainment, show calling, creative concepts, lighting, sound, and guest hospitality.',
+        image: EventHome,
+        icon: FaCalendarCheck,
+    },
+];
+
+const stats = [
+    { value: '25+', label: 'Years of event delivery' },
+    { value: '1,200+', label: 'Corporate events produced' },
+    { value: '98%', label: 'Client satisfaction rate' },
+    { value: '24/7', label: 'Production support desk' },
+];
+
+const process = [
+    'Discovery workshop',
+    'Creative concept',
+    'Budget and timeline',
+    'Production management',
+    'Live operation',
+    'Post-event reporting',
+];
+
+const partners = [
+    { name: 'Vietcombank', logo: VietCombankLogo },
+    { name: 'VietinBank', logo: VietinBankLogo },
+    { name: 'MB Bank', logo: MbbankLogo },
+    { name: 'VRB', logo: VrbLogo },
+    { name: 'Samsung', logo: SamSungLogo },
+    { name: 'Nissei', logo: NisseiLogo },
+    { name: 'Sony', logo: SonyLogo },
+];
+
 function Home() {
     return (
-        <div>
-            {/* Hero Section with Carousel */}
-            <section className="hero-section">
-                <Carousel fade>
-                    <Carousel.Item>
-                        <div
-                            className="hero-slide"
-                            style={{
-                                backgroundImage: `url(${HeroEvent1})`,
-                            }}
-                        >
-                            <Container className="h-100 d-flex flex-column justify-content-center align-items-center text-center">
-                                <h1>NHỮNG DỊCH VỤ HOT EVENTPRO CUNG CẤP</h1>
-                                <p className="lead">Tổ chức sự kiện chuyên nghiệp, sáng tạo và đáng tin cậy.</p>
-                                <Button variant="light" size="lg" as={Link} to="/contact" className="mt-3">
-                                    Khám phá ngay
-                                </Button>
-                            </Container>
-                        </div>
-                    </Carousel.Item>
-                    <Carousel.Item>
-                        <div
-                            className="hero-slide"
-                            style={{
-                                backgroundImage: `url(${HeroEvent2})`,
-
-                            }}
-                        >
-                            <Container className="h-100 d-flex flex-column justify-content-center align-items-center text-center">
-                                <h1>TỔ CHỨC SỰ KIỆN ĐỈNH CAO</h1>
-                                <p className="lead">Biến ý tưởng của bạn thành hiện thực với EventPro.</p>
-                                <Button variant="light" size="lg" as={Link} to="/contact" className="mt-3">
-                                    Liên hệ ngay
-                                </Button>
-                            </Container>
-                        </div>
-                    </Carousel.Item>
+        <main className="premium-page home-page">
+            <section className="premium-hero home-hero" aria-labelledby="home-title">
+                <Carousel fade indicators={false} controls interval={5000}>
+                    {[HeroEvent1, HeroEvent2].map((image, index) => (
+                        <Carousel.Item key={image}>
+                            <div
+                                className="premium-hero-slide"
+                                style={{ backgroundImage: `linear-gradient(90deg, rgba(8, 16, 33, 0.82), rgba(8, 16, 33, 0.35)), url(${image})` }}
+                            >
+                                <Container>
+                                    <Row className="align-items-center min-vh-hero">
+                                        <Col lg={7}>
+                                            <span className="section-kicker">Enterprise event management</span>
+                                            <h1 id={index === 0 ? 'home-title' : undefined}>
+                                                High-end events designed to move audiences and grow brands.
+                                            </h1>
+                                            <p className="hero-copy">
+                                                EventPro plans, produces, and operates premium corporate events with
+                                                strategy, creative direction, logistics, technology, and measurable outcomes.
+                                            </p>
+                                            <div className="hero-actions">
+                                                <Button as={Link} to="/booking" className="premium-btn">
+                                                    Book a consultation <FaArrowRight aria-hidden="true" />
+                                                </Button>
+                                                <Button as={Link} to="/portfolio" variant="outline-light" className="premium-btn ghost">
+                                                    View projects
+                                                </Button>
+                                            </div>
+                                        </Col>
+                                        <Col lg={5} className="d-none d-lg-block">
+                                            <div className="hero-insight-panel">
+                                                <div className="panel-icon"><FaPlay aria-hidden="true" /></div>
+                                                <p>Live production readiness</p>
+                                                <strong>Concept to showtime in one managed workflow</strong>
+                                                <ul>
+                                                    <li><FaCheckCircle aria-hidden="true" /> Dedicated producer team</li>
+                                                    <li><FaCheckCircle aria-hidden="true" /> Vendor and venue coordination</li>
+                                                    <li><FaCheckCircle aria-hidden="true" /> Guest experience optimization</li>
+                                                </ul>
+                                            </div>
+                                        </Col>
+                                    </Row>
+                                </Container>
+                            </div>
+                        </Carousel.Item>
+                    ))}
                 </Carousel>
             </section>
 
-            {/* Services Section */}
-            <section className="services-section">
+            <section className="premium-band stat-band" aria-label="Company results">
                 <Container>
-                    <h2 className="text-center mb-5">NHỮNG DỊCH VỤ HOT EVENTPRO CUNG CẤP</h2>
-                    <Row>
-                        <Col md={4} className="mb-4">
-                            <Card className="service-card">
-                                <Card.Img variant="top" src={ProductLaunch} />
-                                <Card.Body>
-                                    <Card.Title>TỔ CHỨC ROAD SHOW</Card.Title>
-                                    <Card.Text>Quảng bá thương hiệu hiệu quả với các chiến dịch road show sáng tạo.</Card.Text>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                        <Col md={4} className="mb-4">
-                            <Card className="service-card">
-                                <Card.Img variant="top" src={Inauguration} />
-                                <Card.Body>
-                                    <Card.Title>TỔ CHỨC BIỂU DIỄN NGHỆ THUẬT</Card.Title>
-                                    <Card.Text>Mang đến những màn trình diễn nghệ thuật ấn tượng và độc đáo.</Card.Text>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                        <Col md={4} className="mb-4">
-                            <Card className="service-card">
-                                <Card.Img variant="top" src={Groundbreaking} />
-                                <Card.Body>
-                                    <Card.Title>TỔ CHỨC KHAI TRƯƠNG - KHÁNH THÀNH</Card.Title>
-                                    <Card.Text>Tạo dấu ấn cho sự kiện khai trương hoặc khánh thành của bạn.</Card.Text>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                        <Col md={4} className="mb-4">
-                            <Card className="service-card">
-                                <Card.Img variant="top" src={EventPerformance} />
-                                <Card.Body>
-                                    <Card.Title>TỔ CHỨC LỄ RA MẮT SẢN PHẨM MỚI</Card.Title>
-                                    <Card.Text>Giới thiệu sản phẩm mới với sự kiện hoành tráng và chuyên nghiệp.</Card.Text>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                        <Col md={4} className="mb-4">
-                            <Card className="service-card">
-                                <Card.Img variant="top" src={Conference} />
-                                <Card.Body>
-                                    <Card.Title>TỔ CHỨC KHỞI CÔNG - ĐỘNG THỔ</Card.Title>
-                                    <Card.Text>Đánh dấu khởi đầu dự án với sự kiện ý nghĩa và trang trọng.</Card.Text>
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                        <Col md={4} className="mb-4">
-                            <Card className="service-card">
-                                <Card.Img variant="top" src={EventHome} />
-                                <Card.Body>
-                                    <Card.Title>TỔ CHỨC HỘI NGHỊ - HỘI THẢO</Card.Title>
-                                    <Card.Text>Tổ chức hội nghị chuyên nghiệp, đảm bảo thành công cho sự kiện.</Card.Text>
-                                </Card.Body>
-                            </Card>
-                        </Col>
+                    <Row className="g-3">
+                        {stats.map((stat) => (
+                            <Col xs={6} lg={3} key={stat.label}>
+                                <div className="stat-card">
+                                    <strong>{stat.value}</strong>
+                                    <span>{stat.label}</span>
+                                </div>
+                            </Col>
+                        ))}
                     </Row>
                 </Container>
             </section>
 
-            {/* Call to Action Section */}
-            <section className="cta-section">
-                <Container className="text-center">
-                    <h2>TẠI SAO BẠN NÊN LỰA CHỌN EVENTPRO</h2>
-                    <Button variant="light" size="lg" as={Link} to="/contact" className="mt-3 cta-button">
-                        Liên hệ ngay
-                    </Button>
-                </Container>
-            </section>
-
-            {/* Testimonials Section */}
-            <section className="testimonials-section">
+            <section className="premium-section" aria-labelledby="services-title">
                 <Container>
-                    <h2 className="text-center mb-5">KHÁCH HÀNG NÓI VỀ CHÚNG TÔI</h2>
-                    <Carousel fade>
-                        <Carousel.Item>
-                            <div
-                                className="testimonial-slide"
-                                style={{
-                                    backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(${Testimonials})`,
-                                }}
-                            >
-                                <Row className="justify-content-center">
-                                    <Col md={8} className="text-center">
-                                        <p>
-                                            Ms Nguyễn Phương Nga Phó Giám đốc Công ty TNHH XDev Việt Nam, Tới đây có dịp hợp tác cùng với EventPro, thay thưa sự hài lòng vì phong cách làm việc chuyên nghiệp, và có trách nhiệm với công việc. Nêu có dịp sẽ hợp tác lâu dài...
-                                        </p>
-                                        <h5>Mark Jance / Facebook</h5>
-                                        <div className="stars">
-                                            <i className="fas fa-star"></i>
-                                            <i className="fas fa-star"></i>
-                                            <i className="fas fa-star"></i>
-                                            <i className="fas fa-star"></i>
-                                            <i className="fas fa-star"></i>
+                    <div className="section-heading">
+                        <span className="section-kicker">What we produce</span>
+                        <h2 id="services-title">Event services built for brand-critical moments</h2>
+                        <p>
+                            Flexible service modules for corporate launches, public ceremonies, conferences,
+                            roadshows, entertainment programs, and integrated campaigns.
+                        </p>
+                    </div>
+                    <Row className="g-4">
+                        {services.map((service) => {
+                            const Icon = service.icon;
+                            return (
+                                <Col md={6} lg={4} key={service.title}>
+                                    <Card className="premium-card service-card-v2 h-100">
+                                        <div className="card-media">
+                                            <Card.Img src={service.image} alt={service.title} />
+                                            <span><Icon aria-hidden="true" /></span>
                                         </div>
-                                    </Col>
-                                </Row>
-                            </div>
-                        </Carousel.Item>
-                    </Carousel>
+                                        <Card.Body>
+                                            <Card.Title>{service.title}</Card.Title>
+                                            <Card.Text>{service.text}</Card.Text>
+                                            <Link to="/event-types" className="inline-link">
+                                                Explore service <FaArrowRight aria-hidden="true" />
+                                            </Link>
+                                        </Card.Body>
+                                    </Card>
+                                </Col>
+                            );
+                        })}
+                    </Row>
                 </Container>
             </section>
 
-            {/* Partners Section */}
-            <section className="partners-section">
+            <section className="premium-section muted-section">
                 <Container>
-                    <h2 className="text-center mb-5">Khách hàng của chúng tôi</h2>
-                    <Row className="justify-content-center align-items-center">
-                        <Col xs={6} md={2} className="text-center mb-4">
-                            <img src={VietCombankLogo} alt="Vietcombank" className="partner-logo" />
+                    <Row className="align-items-center g-5">
+                        <Col lg={5}>
+                            <span className="section-kicker">How we work</span>
+                            <h2>One accountable partner from brief to post-event report.</h2>
+                            <p className="section-copy">
+                                We combine creative planning, procurement, production management, and live operation
+                                in a single delivery system, so your internal team has clarity at every stage.
+                            </p>
+                            <Button as={Link} to="/about" className="premium-btn">
+                                Meet EventPro <FaArrowRight aria-hidden="true" />
+                            </Button>
                         </Col>
-                        <Col xs={6} md={2} className="text-center mb-4">
-                            <img src={VietinBankLogo} alt="VietinBank" className="partner-logo" />
-                        </Col>
-                        <Col xs={6} md={2} className="text-center mb-4">
-                            <img src={MbbankLogo} alt="MB Bank" className="partner-logo" />
-                        </Col>
-                        <Col xs={6} md={2} className="text-center mb-4">
-                            <img src={VrbLogo} alt="VRB" className="partner-logo" />
-                        </Col>
-                        <Col xs={6} md={2} className="text-center mb-4">
-                            <img src={SamSungLogo} alt="Samsung" className="partner-logo" />
-                        </Col>
-                        <Col xs={6} md={2} className="text-center mb-4">
-                            <img src={NisseiLogo} alt="Nissei" className="partner-logo" />
-                        </Col>
-                        <Col xs={6} md={2} className="text-center mb-4">
-                            <img src={SonyLogo} alt="Sony" className="partner-logo" />
+                        <Col lg={7}>
+                            <div className="process-grid">
+                                {process.map((step, index) => (
+                                    <div className="process-step" key={step}>
+                                        <span>{String(index + 1).padStart(2, '0')}</span>
+                                        <strong>{step}</strong>
+                                    </div>
+                                ))}
+                            </div>
                         </Col>
                     </Row>
                 </Container>
             </section>
 
-            {/* Footer Section */}
-            <footer className="footer-section">
+            <section className="premium-section">
                 <Container>
-                    <Row>
-                        <Col md={3} className="mb-4">
-                            <h5>GIỚI THIỆU</h5>
-                            <p>
-                                CÔNG TY TNHH QUẢNG CÁO VÀ TỔ CHỨC SỰ EVENTPRO được thành lập năm 2000. Là đơn vị hàng đầu trong ngành tổ chức sự kiện ở Việt Nam.
-                            </p>
-                            <div className="social-icons">
-                                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
-                                    <i className="fab fa-facebook-f"></i>
-                                </a>
-                                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
-                                    <i className="fab fa-twitter"></i>
-                                </a>
-                                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-                                    <i className="fab fa-instagram"></i>
-                                </a>
+                    <Row className="g-4 align-items-stretch">
+                        <Col lg={5}>
+                            <div className="testimonial-feature h-100">
+                                <div className="stars" aria-label="Five star rating">
+                                    {[...Array(5)].map((_, index) => (
+                                        <FaStar key={index} aria-hidden="true" />
+                                    ))}
+                                </div>
+                                <blockquote>
+                                    EventPro gave us a calm, senior production team and a polished guest experience.
+                                    Their planning discipline made a complex launch feel simple.
+                                </blockquote>
+                                <p>Nguyen Phuong Nga, Corporate Client</p>
                             </div>
                         </Col>
-                        <Col md={3} className="mb-4">
-                            <h5>TRỤ SỞ HÀ NỘI</h5>
-                            <p>
-                                Địa chỉ: 28 Điện Biên Phủ,Điện Biên, Ba Đình, Hà Nội, Việt Nam
-                            </p>
-                        </Col>
-                        <Col md={3} className="mb-4">
-                            <h5>BẢN ĐỒ</h5>
-
-                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d95033.0806625854!2d106.74852675295902!3d10.819735168822618!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3174d85e042bf04b%3A0xbb26baec1664394d!2zVGjhu6cgxJDhu6ljLCBI4buTIENow60gTWluaCwgVmnhu4d0IE5hbQ!5e1!3m2!1svi!2s!4v1743469233724!5m2!1svi!2s"
-                                width="100%"
-                                height="200"
-                                style={{ border: 0 }}
-                                allowFullScreen=""
-                                loading="lazy"></iframe>
-                        </Col>
-                        <Col md={3} className="mb-4">
-                            <h5>LỊCH LÀM VIỆC</h5>
-                            <p>
-                                Thời gian làm việc công ty <br />
-                                Từ 8h - 22h (cả T7, CN)
-                            </p>
+                        <Col lg={7}>
+                            <div className="gallery-grid">
+                                {[ProductLaunch, Conference, Groundbreaking, Inauguration].map((image, index) => (
+                                    <img src={image} alt={`Event production highlight ${index + 1}`} key={image} />
+                                ))}
+                            </div>
                         </Col>
                     </Row>
                 </Container>
-            </footer>
-        </div>
+            </section>
+
+            <section className="premium-section partner-section">
+                <Container>
+                    <div className="section-heading compact">
+                        <span className="section-kicker">Trusted by leading brands</span>
+                        <h2>Corporate clients choose EventPro for reliable execution.</h2>
+                    </div>
+                    <div className="partner-marquee" aria-label="Client logos">
+                        {partners.map((partner) => (
+                            <div className="partner-tile" key={partner.name}>
+                                <img src={partner.logo} alt={partner.name} />
+                            </div>
+                        ))}
+                    </div>
+                </Container>
+            </section>
+
+            <section className="conversion-section">
+                <Container>
+                    <Row className="align-items-center g-4">
+                        <Col lg={8}>
+                            <span className="section-kicker">Ready to plan?</span>
+                            <h2>Tell us your event goal and receive a curated production proposal.</h2>
+                            <p>Share the date, venue, audience size, and event objective. We will help shape the next step.</p>
+                        </Col>
+                        <Col lg={4} className="text-lg-end">
+                            <Button as={Link} to="/booking" className="premium-btn light">
+                                Start booking <FaCalendarCheck aria-hidden="true" />
+                            </Button>
+                            <Button as={Link} to="/portfolio" variant="link" className="conversion-link">
+                                <FaSearch aria-hidden="true" /> Browse case studies
+                            </Button>
+                        </Col>
+                    </Row>
+                </Container>
+            </section>
+        </main>
     );
 }
 

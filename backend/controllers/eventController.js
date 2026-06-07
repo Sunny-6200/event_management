@@ -11,7 +11,7 @@ exports.getEvents = async (req, res) => {
 
         let query = {};
 
-        // Nếu có typeCode, tìm EventType tương ứng để lấy _id
+        // If typeCode is provided, find the matching EventType to get its _id
         if (typeCode) {
             const eventType = await EventType.findOne({ typeCode });
             if (!eventType) {
@@ -22,13 +22,13 @@ exports.getEvents = async (req, res) => {
                     totalEvents: 0,
                 });
             }
-            query.eventType = eventType._id; // Sử dụng _id của EventType để lọc
+            query.eventType = eventType._id; // Use the EventType _id to filter
         }
 
         const events = await Event.find(query)
             .skip(skip)
             .limit(limit)
-            .populate('eventType'); // Populate để lấy thông tin loại sự kiện
+            .populate('eventType'); // Populate event type information
 
         const totalEvents = await Event.countDocuments(query);
 
@@ -43,7 +43,7 @@ exports.getEvents = async (req, res) => {
     }
 };
 
-// Các hàm khác (nếu có) giữ nguyên
+// Other functions (if any) remain unchanged
 exports.createEvent = async (req, res) => {
     try {
         const event = new Event(req.body);

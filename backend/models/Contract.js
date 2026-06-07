@@ -14,7 +14,7 @@ const contractSchema = new mongoose.Schema({
     updatedAt: { type: Date, default: Date.now },
 });
 
-// Tự động cập nhật updatedAt khi chỉnh sửa
+// Automatically update updatedAt when editing
 contractSchema.pre('save', function (next) {
     this.updatedAt = Date.now();
     next();

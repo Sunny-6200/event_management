@@ -8,14 +8,14 @@ function AdminContacts() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalContacts, setTotalContacts] = useState(0);
-    const limit = 5; // Số liên hệ trên mỗi trang
+    const limit = 5; // So lien he tren moi trang
     const [showModal, setShowModal] = useState(false);
     const [selectedContact, setSelectedContact] = useState(null);
     const [replyMessage, setReplyMessage] = useState('');
     const [status, setStatus] = useState(null); // null, 'success', 'error'
     const [errorMessage, setErrorMessage] = useState('');
 
-    // Lấy danh sách liên hệ từ API với phân trang
+    // Load contacts from the API with pagination
     const fetchContacts = async (page = 1) => {
         try {
             const response = await axios.get(`/api/contacts?page=${page}&limit=${limit}`);
@@ -25,7 +25,7 @@ function AdminContacts() {
             setTotalContacts(response.data.totalContacts || 0);
         } catch (error) {
             setStatus('error');
-            setErrorMessage('Lỗi khi lấy danh sách liên hệ: ' + error.message);
+            setErrorMessage('Error while lay danh sach lien he: ' + error.message);
             setContacts([]);
             setTotalPages(1);
             setTotalContacts(0);
@@ -36,7 +36,7 @@ function AdminContacts() {
         fetchContacts(currentPage);
     }, [currentPage]);
 
-    // Xử lý trả lời liên hệ
+    // Handle contact reply
     const handleReply = async () => {
         if (!selectedContact) return;
         try {
@@ -54,43 +54,43 @@ function AdminContacts() {
             setReplyMessage('');
             setStatus('success');
             setErrorMessage('');
-            fetchContacts(currentPage); // Làm mới danh sách sau khi trả lời
+            fetchContacts(currentPage); // Refresh danh sach sau khi tra loi
         } catch (error) {
             setStatus('error');
-            setErrorMessage('Lỗi khi gửi trả lời: ' + error.message);
+            setErrorMessage('Error while gui tra loi: ' + error.message);
         }
     };
 
-    // Xử lý xóa liên hệ
+    // Handle contact deletion
     const handleDelete = async (id) => {
-        if (window.confirm('Bạn có chắc chắn muốn xóa liên hệ này?')) {
+        if (window.confirm('Ban co chac chan muon xoa lien he nay?')) {
             try {
                 await axios.delete(`/api/contacts/${id}`);
                 setContacts(contacts.filter((contact) => contact._id !== id));
                 setStatus('success');
                 setErrorMessage('');
-                fetchContacts(currentPage); // Làm mới danh sách sau khi xóa
+                fetchContacts(currentPage); // Refresh danh sach sau khi xoa
             } catch (error) {
                 setStatus('error');
-                setErrorMessage('Lỗi khi xóa liên hệ: ' + error.message);
+                setErrorMessage('Error while xoa lien he: ' + error.message);
             }
         }
     };
 
-    // Xử lý chuyển trang
+    // Handle pagination
     const handlePageChange = (pageNumber) => {
         if (pageNumber >= 1 && pageNumber <= totalPages) {
             setCurrentPage(pageNumber);
-            window.scrollTo(0, 0); // Cuộn lên đầu trang khi chuyển trang
+            window.scrollTo(0, 0); // Cuon len dau trang khi chuyen trang
         }
     };
 
     return (
         <Container>
-            <h2 className="mb-4">Quản lý liên hệ</h2>
+            <h2 className="mb-4">Contact Management</h2>
             {status === 'success' && (
                 <Alert variant="success" onClose={() => setStatus(null)} dismissible>
-                    Thao tác thành công!
+                    Thao tac thanh cong!
                 </Alert>
             )}
             {status === 'error' && (
@@ -102,12 +102,12 @@ function AdminContacts() {
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Tên</th>
+                        <th>Ten</th>
                         <th>Email</th>
-                        <th>Nội dung</th>
-                        <th>Ngày gửi</th>
-                        <th>Trạng thái</th>
-                        <th>Hành động</th>
+                        <th>Content</th>
+                        <th>Sent Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -130,14 +130,14 @@ function AdminContacts() {
                                     disabled={contact.status === 'Replied' || contact.status === 'Closed'}
                                     className="me-2"
                                 >
-                                    Trả lời
+                                    Reply
                                 </Button>
                                 <Button
                                     variant="danger"
                                     size="sm"
                                     onClick={() => handleDelete(contact._id)}
                                 >
-                                    Xóa
+                                    Delete
                                 </Button>
                             </td>
                         </tr>
@@ -149,7 +149,7 @@ function AdminContacts() {
                 <Row className="mt-4">
                     <Col className="d-flex justify-content-between align-items-center">
                         <div>
-                            Tổng số liên hệ: {totalContacts}
+                            Total contacts: {totalContacts}
                         </div>
                         <Pagination>
                             <Pagination.First
@@ -182,15 +182,15 @@ function AdminContacts() {
                 </Row>
             )}
 
-            {/* Modal Trả lời */}
+            {/* Modal Reply */}
             <Modal show={showModal} onHide={() => setShowModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Trả lời liên hệ</Modal.Title>
+                    <Modal.Title>Reply lien he</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form className="admin-form">
                         <Form.Group className="mb-3">
-                            <Form.Label>Nội dung trả lời</Form.Label>
+                            <Form.Label>Content tra loi</Form.Label>
                             <Form.Control
                                 as="textarea"
                                 rows={3}
@@ -203,10 +203,10 @@ function AdminContacts() {
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={() => setShowModal(false)}>
-                        Đóng
+                        Dong
                     </Button>
                     <Button variant="primary" onClick={handleReply}>
-                        Gửi
+                        Send
                     </Button>
                 </Modal.Footer>
             </Modal>

@@ -3,8 +3,8 @@ import { Container, Table, Button, Modal, Form } from 'react-bootstrap';
 
 function AdminUsers() {
     const [users, setUsers] = useState([
-        { id: 1, name: 'Nguyen Van A', email: 'a@example.com', role: 'Khách hàng', status: 'Hoạt động' },
-        { id: 2, name: 'Tran Thi B', email: 'b@example.com', role: 'Nhân viên', status: 'Khóa' },
+        { id: 1, name: 'John Doe', email: 'a@example.com', role: 'Customer', status: 'Active' },
+        { id: 2, name: 'Tran Thi B', email: 'b@example.com', role: 'Nhan vien', status: 'Khoa' },
     ]);
 
     const [showModal, setShowModal] = useState(false);
@@ -18,19 +18,19 @@ function AdminUsers() {
 
     return (
         <Container>
-            <h2 className="mb-4">Quản lý người dùng</h2>
+            <h2 className="mb-4">User Management</h2>
             <Button variant="primary" className="mb-4" onClick={() => setShowModal(true)}>
-                Thêm người dùng
+                Add User
             </Button>
             <Table striped bordered hover className="admin-table">
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Tên</th>
+                        <th>Ten</th>
                         <th>Email</th>
-                        <th>Vai trò</th>
-                        <th>Trạng thái</th>
-                        <th>Hành động</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -43,13 +43,13 @@ function AdminUsers() {
                             <td>{user.status}</td>
                             <td>
                                 <Button variant="warning" size="sm">
-                                    Sửa
+                                    Edit
                                 </Button>{' '}
                                 <Button variant="danger" size="sm">
-                                    Xóa
+                                    Delete
                                 </Button>{' '}
                                 <Button variant="secondary" size="sm">
-                                    {user.status === 'Hoạt động' ? 'Khóa' : 'Mở khóa'}
+                                    {user.status === 'Active' ? 'Khoa' : 'Mo khoa'}
                                 </Button>
                             </td>
                         </tr>
@@ -57,15 +57,15 @@ function AdminUsers() {
                 </tbody>
             </Table>
 
-            {/* Modal Thêm người dùng */}
+            {/* Modal Add User */}
             <Modal show={showModal} onHide={() => setShowModal(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Thêm người dùng</Modal.Title>
+                    <Modal.Title>Add User</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     <Form className="admin-form">
                         <Form.Group className="mb-3">
-                            <Form.Label>Tên</Form.Label>
+                            <Form.Label>Ten</Form.Label>
                             <Form.Control
                                 type="text"
                                 value={newUser.name}
@@ -83,38 +83,38 @@ function AdminUsers() {
                             />
                         </Form.Group>
                         <Form.Group className="mb-3">
-                            <Form.Label>Vai trò</Form.Label>
+                            <Form.Label>Role</Form.Label>
                             <Form.Select
                                 value={newUser.role}
                                 onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
                                 required
                             >
-                                <option value="">Chọn vai trò</option>
+                                <option value="">Chon vai tro</option>
                                 <option value="Admin">Admin</option>
-                                <option value="Nhân viên">Nhân viên</option>
-                                <option value="Khách hàng">Khách hàng</option>
+                                <option value="Nhan vien">Nhan vien</option>
+                                <option value="Customer">Customer</option>
                             </Form.Select>
                         </Form.Group>
                         <Form.Group className="mb-3">
-                            <Form.Label>Trạng thái</Form.Label>
+                            <Form.Label>Status</Form.Label>
                             <Form.Select
                                 value={newUser.status}
                                 onChange={(e) => setNewUser({ ...newUser, status: e.target.value })}
                                 required
                             >
-                                <option value="">Chọn trạng thái</option>
-                                <option value="Hoạt động">Hoạt động</option>
-                                <option value="Khóa">Khóa</option>
+                                <option value="">Chon trang thai</option>
+                                <option value="Active">Active</option>
+                                <option value="Khoa">Khoa</option>
                             </Form.Select>
                         </Form.Group>
                     </Form>
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={() => setShowModal(false)}>
-                        Đóng
+                        Dong
                     </Button>
                     <Button variant="primary" onClick={handleAddUser}>
-                        Thêm
+                        Add
                     </Button>
                 </Modal.Footer>
             </Modal>

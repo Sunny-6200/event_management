@@ -18,7 +18,7 @@ function ProjectDetail() {
             console.log('API response:', response.data);
             setEvent(response.data);
         } catch (error) {
-            console.error('Lỗi khi lấy chi tiết sự kiện:', error);
+            console.error('Error while lay chi tiet su kien:', error);
             if (error.response) {
                 console.log('Response status:', error.response.status);
                 console.log('Response data:', error.response.data);
@@ -41,7 +41,7 @@ function ProjectDetail() {
     if (loading) {
         return (
             <div className="text-center py-5">
-                <p>Đang tải...</p>
+                <p>Loading...</p>
             </div>
         );
     }
@@ -49,7 +49,7 @@ function ProjectDetail() {
     if (!event) {
         return (
             <div className="text-center py-5">
-                <p>Không tìm thấy sự kiện.</p>
+                <p>Event not found.</p>
             </div>
         );
     }
@@ -87,7 +87,7 @@ function ProjectDetail() {
                     <h1 className="display-4">{event.name}</h1>
                     <p className="lead">{event.location}</p>
                     <Button variant="primary" size="lg" href="/booking" className="mt-3">
-                        Đặt lịch ngay
+                        Book Now ngay
                     </Button>
                 </Container>
             </section>
@@ -99,17 +99,17 @@ function ProjectDetail() {
                         <Col md={8}>
                             <Card className="shadow-sm mb-4 animate__animated animate__fadeInUp">
                                 <Card.Body>
-                                    <h2 className="mb-4">Thông tin chi tiết</h2>
+                                    <h2 className="mb-4">Detailed Information</h2>
                                     <p>
-                                        <strong>Ngày diễn ra:</strong>{' '}
+                                        <strong>Event Date:</strong>{' '}
                                         {new Date(event.date).toLocaleDateString('vi-VN')}
                                     </p>
                                     <p>
-                                        <strong>Địa điểm:</strong> {event.location}
+                                        <strong>Location:</strong> {event.location}
                                     </p>
                                     <p>
-                                        <strong>Mô tả:</strong>{' '}
-                                        {event.description || 'Không có mô tả'}
+                                        <strong>Description:</strong>{' '}
+                                        {event.description || 'No description'}
                                     </p>
                                 </Card.Body>
                             </Card>
@@ -118,14 +118,14 @@ function ProjectDetail() {
                             {event.images && event.images.length > 0 && (
                                 <Card className="shadow-sm mb-4 animate__animated animate__fadeInUp">
                                     <Card.Body>
-                                        <h2 className="mb-4">Hình ảnh sự kiện</h2>
+                                        <h2 className="mb-4">Event Images</h2>
                                         <Carousel>
                                             {event.images.map((image, index) => (
                                                 <Carousel.Item key={index}>
                                                     <img
                                                         className="d-block w-100"
                                                         src={image}
-                                                        alt={`Hình ảnh sự kiện ${index + 1}`}
+                                                        alt={`Event Images ${index + 1}`}
                                                         style={{
                                                             height: '400px',
                                                             objectFit: 'cover',
@@ -143,12 +143,12 @@ function ProjectDetail() {
                         <Col md={4}>
                             <Card className="shadow-sm mb-4 animate__animated animate__fadeInUp">
                                 <Card.Body>
-                                    <h3 className="mb-4">Thông tin bổ sung</h3>
+                                    <h3 className="mb-4">Additional Information</h3>
                                     <p>
-                                        <strong>Mã sự kiện:</strong> {event._id}
+                                        <strong>Event ID:</strong> {event._id}
                                     </p>
                                     <p>
-                                        <strong>Ngày tạo:</strong>{' '}
+                                        <strong>Created Date:</strong>{' '}
                                         {new Date(event.createdAt).toLocaleDateString('vi-VN')}
                                     </p>
                                     <Button
@@ -156,7 +156,7 @@ function ProjectDetail() {
                                         href="/contact"
                                         className="w-100 mt-3"
                                     >
-                                        Liên hệ tư vấn
+                                        Contact tu van
                                     </Button>
                                 </Card.Body>
                             </Card>

@@ -2,18 +2,18 @@
 const Booking = require('../models/Booking');
 const nodemailer = require('nodemailer');
 
-// Cấu hình nodemailer
+// Configure nodemailer
 const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
     port: process.env.EMAIL_PORT,
-    secure: false, // true cho port 465, false cho các port khác như 587
+    secure: false, // true for port 465, false for other ports such as 587
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
     },
 });
 
-// Tạo đặt lịch mới (cho client)
+// Create a new booking (client)
 exports.createBooking = async (req, res) => {
     try {
         const { customerName, email, eventType, eventDate } = req.body;
@@ -30,21 +30,21 @@ exports.createBooking = async (req, res) => {
     }
 };
 
-// Lấy danh sách đặt lịch (cho admin) với phân trang
+// Get bookings (admin) with pagination
 exports.getBookings = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1; // Trang hiện tại, mặc định là 1
-        const limit = parseInt(req.query.limit) || 5; // Số lượng đặt lịch trên mỗi trang, mặc định là 5
-        const skip = (page - 1) * limit; // Số đặt lịch cần bỏ qua
+        const page = parseInt(req.query.page) || 1; // Current page, defaults to 1
+        const limit = parseInt(req.query.limit) || 5; // Bookings per page, defaults to 5
+        const skip = (page - 1) * limit; // Bookings to skip
 
-        // Lấy tổng số đặt lịch
+        // Get total bookings
         const totalBookings = await Booking.countDocuments();
 
-        // Lấy danh sách đặt lịch với phân trang
+        // Get bookings with pagination
         const bookings = await Booking.find()
             .skip(skip)
             .limit(limit)
-            .sort({ createdAt: -1 }); // Sắp xếp theo ngày tạo, mới nhất trước
+            .sort({ createdAt: -1 }); // Sort by creation date, newest first
 
         res.json({
             bookings,
@@ -57,39 +57,39 @@ exports.getBookings = async (req, res) => {
     }
 };
 
-// Phê duyệt đặt lịch (cho admin)
+// Approve booking (admin)
 exports.approveBooking = async (req, res) => {
     try {
         const booking = await Booking.findById(req.params.id);
         if (!booking) {
-            return res.status(404).json({ message: 'Đặt lịch không tồn tại' });
+            return res.status(404).json({ message: 'Book Now khong ton tai' });
         }
         if (booking.status !== 'Pending') {
-            return res.status(400).json({ message: 'Đặt lịch đã được xử lý' });
+            return res.status(400).json({ message: 'Book Now da duoc xu ly' });
         }
 
         booking.status = 'Approved';
         await booking.save();
 
-        // Gửi email thông báo phê duyệt
+        // Send approval notification email
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: booking.email,
-            subject: 'Thông báo phê duyệt đặt lịch từ EventPro',
-            text: `Chào ${booking.customerName},\n\nChúng tôi xin thông báo rằng yêu cầu đặt lịch của bạn cho sự kiện "${booking.eventType}" vào ngày ${booking.eventDate.toLocaleDateString()} đã được phê duyệt.\n\nTrân trọng,\nEventPro Team`,
+            subject: 'Booking Approval Notification from EventPro',
+            text: `Hello ${booking.customerName},\n\nWe are pleased to inform you that your booking request for the event "${booking.eventType}" on ${booking.eventDate.toLocaleDateString()} has been approved.\n\nSincerely,\nEventPro Team`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px; background-color: #f9f9f9;">
-                    <!-- Header với logo -->
+                    <!-- Header with logo -->
                     <div style="text-align: center; padding-bottom: 20px;">
                         <img src="https://drive.google.com/uc?export=download&id=YOUR_LOGO_ID" alt="EventPro Logo" style="max-width: 150px; height: auto;">
                         <p style="color: #777; font-size: 12px; margin: 5px 0;">(Logo EventPro)</p>
                     </div>
-                    <!-- Tiêu đề -->
-                    <h2 style="color: #007bff; text-align: center; margin-bottom: 20px;">Chào ${booking.customerName},</h2>
-                    <!-- Nội dung chính -->
-                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Chúng tôi xin thông báo rằng yêu cầu đặt lịch của bạn cho sự kiện "${booking.eventType}" vào ngày ${booking.eventDate.toLocaleDateString()} đã được phê duyệt.</p>
-                    <!-- Chữ ký -->
-                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Trân trọng,</p>
+                    <!-- Title -->
+                    <h2 style="color: #007bff; text-align: center; margin-bottom: 20px;">Hello ${booking.customerName},</h2>
+                    <!-- Content chinh -->
+                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">We are pleased to inform you that your booking request for the event "${booking.eventType}" on ${booking.eventDate.toLocaleDateString()} has been approved.</p>
+                    <!-- Signature -->
+                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Sincerely,</p>
                     <p style="color: #007bff; font-size: 16px; font-weight: bold; margin: 0; text-align: center;">EventPro Team</p>
                     <!-- Footer -->
                     <div style="text-align: center; padding-top: 20px; border-top: 1px solid #e0e0e0; margin-top: 20px;">
@@ -104,51 +104,51 @@ exports.approveBooking = async (req, res) => {
         };
 
         await transporter.sendMail(mailOptions);
-        console.log(`Email phê duyệt đã được gửi tới ${booking.email} vào lúc ${new Date().toISOString()}`);
+        console.log(`Approval email was sent to ${booking.email} at ${new Date().toISOString()}`);
 
         res.json(booking);
     } catch (error) {
-        console.error(`Lỗi khi gửi email: ${error.message}`);
-        res.status(500).json({ message: 'Lỗi khi phê duyệt đặt lịch: ' + error.message });
+        console.error(`Error sending email: ${error.message}`);
+        res.status(500).json({ message: 'Error while phe duyet dat lich: ' + error.message });
     }
 };
 
-// Từ chối đặt lịch (cho admin)
+// Reject booking (admin)
 exports.rejectBooking = async (req, res) => {
     try {
-        const { reason } = req.body; // Lý do từ chối
+        const { reason } = req.body; // Ly do tu choi
         const booking = await Booking.findById(req.params.id);
         if (!booking) {
-            return res.status(404).json({ message: 'Đặt lịch không tồn tại' });
+            return res.status(404).json({ message: 'Book Now khong ton tai' });
         }
         if (booking.status !== 'Pending') {
-            return res.status(400).json({ message: 'Đặt lịch đã được xử lý' });
+            return res.status(400).json({ message: 'Book Now da duoc xu ly' });
         }
 
         booking.status = 'Rejected';
-        booking.rejectReason = reason || 'Không được cung cấp';
+        booking.rejectReason = reason || 'Not provided';
         await booking.save();
 
-        // Gửi email thông báo từ chối
+        // Send rejection notification email
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: booking.email,
-            subject: 'Thông báo từ chối đặt lịch từ EventPro',
-            text: `Chào ${booking.customerName},\n\nChúng tôi rất tiếc phải thông báo rằng yêu cầu đặt lịch của bạn cho sự kiện "${booking.eventType}" vào ngày ${booking.eventDate.toLocaleDateString()} đã bị từ chối.\nLý do: ${booking.rejectReason}.\n\nTrân trọng,\nEventPro Team`,
+            subject: 'Booking Rejection Notification from EventPro',
+            text: `Hello ${booking.customerName},\n\nChung toi rat tiec phai thong bao rang yeu cau dat lich cua ban cho su kien "${booking.eventType}" on ${booking.eventDate.toLocaleDateString()} has been rejected.\nLy do: ${booking.rejectReason}.\n\nSincerely,\nEventPro Team`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px; background-color: #f9f9f9;">
-                    <!-- Header với logo -->
+                    <!-- Header with logo -->
                     <div style="text-align: center; padding-bottom: 20px;">
                         <img src="https://drive.google.com/uc?export=download&id=YOUR_LOGO_ID" alt="EventPro Logo" style="max-width: 150px; height: auto;">
                         <p style="color: #777; font-size: 12px; margin: 5px 0;">(Logo EventPro)</p>
                     </div>
-                    <!-- Tiêu đề -->
-                    <h2 style="color: #007bff; text-align: center; margin-bottom: 20px;">Chào ${booking.customerName},</h2>
-                    <!-- Nội dung chính -->
-                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Chúng tôi rất tiếc phải thông báo rằng yêu cầu đặt lịch của bạn cho sự kiện "${booking.eventType}" vào ngày ${booking.eventDate.toLocaleDateString()} đã bị từ chối.</p>
-                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Lý do: ${booking.rejectReason}.</p>
-                    <!-- Chữ ký -->
-                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Trân trọng,</p>
+                    <!-- Title -->
+                    <h2 style="color: #007bff; text-align: center; margin-bottom: 20px;">Hello ${booking.customerName},</h2>
+                    <!-- Content chinh -->
+                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Chung toi rat tiec phai thong bao rang yeu cau dat lich cua ban cho su kien "${booking.eventType}" on ${booking.eventDate.toLocaleDateString()} has been rejected.</p>
+                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Ly do: ${booking.rejectReason}.</p>
+                    <!-- Signature -->
+                    <p style="color: #333; font-size: 16px; line-height: 1.6; text-align: center;">Sincerely,</p>
                     <p style="color: #007bff; font-size: 16px; font-weight: bold; margin: 0; text-align: center;">EventPro Team</p>
                     <!-- Footer -->
                     <div style="text-align: center; padding-top: 20px; border-top: 1px solid #e0e0e0; margin-top: 20px;">
@@ -163,11 +163,11 @@ exports.rejectBooking = async (req, res) => {
         };
 
         await transporter.sendMail(mailOptions);
-        console.log(`Email từ chối đã được gửi tới ${booking.email} vào lúc ${new Date().toISOString()}`);
+        console.log(`Rejection email was sent to ${booking.email} at ${new Date().toISOString()}`);
 
         res.json(booking);
     } catch (error) {
-        console.error(`Lỗi khi gửi email: ${error.message}`);
-        res.status(500).json({ message: 'Lỗi khi từ chối đặt lịch: ' + error.message });
+        console.error(`Error sending email: ${error.message}`);
+        res.status(500).json({ message: 'Error while tu choi dat lich: ' + error.message });
     }
 };

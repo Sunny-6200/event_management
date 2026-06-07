@@ -1,6 +1,6 @@
 // backend/generateSecret.js
 const crypto = require('crypto');
 
-// Tạo chuỗi ngẫu nhiên 32 byte và chuyển thành hex
+// Create a random 32-byte string and convert it to hex
 const secret = crypto.randomBytes(32).toString('hex');
 console.log('Your JWT_SECRET:', secret);

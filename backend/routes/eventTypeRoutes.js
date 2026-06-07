@@ -6,10 +6,10 @@ const EventType = require('../models/EventType');
 router.get('/public', async (req, res) => {
     try {
         const eventTypes = await EventType.find().select('name typeCode description');
-        res.json(eventTypes); // Trả về mảng trực tiếp
+        res.json(eventTypes); // Tra ve mang truc tiep
     } catch (error) {
         res.status(500).json({
-            message: 'Lỗi khi lấy danh sách loại sự kiện',
+            message: 'Error while loading event types',
             error: error.message
         });
     }
@@ -36,7 +36,7 @@ router.get('/', async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({
-            message: 'Lỗi khi lấy danh sách loại sự kiện',
+            message: 'Error while loading event types',
             error: error.message
         });
     }
@@ -49,7 +49,7 @@ router.post('/', async (req, res) => {
         await eventType.save();
         res.status(201).json(eventType);
     } catch (error) {
-        res.status(400).json({ message: 'Lỗi khi tạo loại sự kiện', error: error.message });
+        res.status(400).json({ message: 'Error while tao loai su kien', error: error.message });
     }
 });
 
@@ -58,11 +58,11 @@ router.put('/:id', async (req, res) => {
     try {
         const eventType = await EventType.findByIdAndUpdate(req.params.id, req.body, { new: true });
         if (!eventType) {
-            return res.status(404).json({ message: 'Loại sự kiện không tồn tại' });
+            return res.status(404).json({ message: 'Event type does not exist' });
         }
         res.json(eventType);
     } catch (error) {
-        res.status(400).json({ message: 'Lỗi khi cập nhật loại sự kiện', error: error.message });
+        res.status(400).json({ message: 'Error while cap nhat loai su kien', error: error.message });
     }
 });
 
@@ -71,11 +71,11 @@ router.delete('/:id', async (req, res) => {
     try {
         const eventType = await EventType.findByIdAndDelete(req.params.id);
         if (!eventType) {
-            return res.status(404).json({ message: 'Loại sự kiện không tồn tại' });
+            return res.status(404).json({ message: 'Event type does not exist' });
         }
-        res.json({ message: 'Xóa loại sự kiện thành công' });
+        res.json({ message: 'Delete loai su kien thanh cong' });
     } catch (error) {
-        res.status(500).json({ message: 'Lỗi khi xóa loại sự kiện', error: error.message });
+        res.status(500).json({ message: 'Error while xoa loai su kien', error: error.message });
     }
 });
 

@@ -29,7 +29,7 @@ function Blog() {
                 setCurrentPage(response.data.currentPage);
                 setTotalPages(response.data.totalPages);
             } catch (error) {
-                console.error('Lỗi khi lấy danh sách bài viết:', error);
+                console.error('Error while lay danh sach bai viet:', error);
             } finally {
                 setLoading(false);
             }
@@ -48,7 +48,7 @@ function Blog() {
         <div>
             <section className="blog-header-section">
                 <Container className="text-center">
-                    <h1>TIN TỨC & SỰ KIỆN</h1>
+                    <h1>TIN TUC & SU KIEN</h1>
                 </Container>
             </section>
 
@@ -58,7 +58,7 @@ function Blog() {
                         <Col md={4}>
                             <Form.Control
                                 type="text"
-                                placeholder="Tìm kiếm bài viết..."
+                                placeholder="Tim kiem bai viet..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -69,17 +69,17 @@ function Blog() {
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value)}
                             >
-                                <option value="">Tất cả danh mục</option>
-                                <option value="Tin tức">Tin tức</option>
-                                <option value="Hướng dẫn">Hướng dẫn</option>
-                                <option value="Sự kiện">Sự kiện</option>
-                                <option value="Khác">Khác</option>
+                                <option value="">Tat ca danh muc</option>
+                                <option value="News">News</option>
+                                <option value="Huong dan">Huong dan</option>
+                                <option value="Event">Event</option>
+                                <option value="Khac">Khac</option>
                             </Form.Control>
                         </Col>
                     </Row>
                     {loading ? (
                         <div className="text-center">
-                            <p>Đang tải...</p>
+                            <p>Loading...</p>
                         </div>
                     ) : (
                         <>
@@ -105,7 +105,7 @@ function Blog() {
                                                     to={`/blog/${post._id}`}
                                                     className="blog-read-more-button"
                                                 >
-                                                    Đọc thêm
+                                                    Doc them
                                                 </Button>
                                             </Card.Body>
                                         </Card>
@@ -143,7 +143,7 @@ function Blog() {
 
             <section className="cta-section">
                 <Container className="text-center">
-                    <h2>BẠN MUỐN TỔ CHỨC SỰ KIỆN?</h2>
+                    <h2>BAN MUON TO CHUC SU KIEN?</h2>
                     <Button
                         variant="light"
                         size="lg"
@@ -151,7 +151,7 @@ function Blog() {
                         to="/contact"
                         className="mt-3 cta-button"
                     >
-                        Liên hệ ngay
+                        Contact Us
                     </Button>
                 </Container>
             </section>

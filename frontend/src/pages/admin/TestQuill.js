@@ -19,17 +19,17 @@ function TestQuill() {
 
     return (
         <div style={{ padding: '20px' }}>
-            <h2>Thử nghiệm ReactQuill</h2>
+            <h2>ReactQuill Test</h2>
             <ReactQuill
                 value={content}
                 onChange={setContent}
                 modules={quillModules}
                 theme="snow"
-                placeholder="Nhập nội dung..."
+                placeholder="Enter content..."
                 style={{ height: '200px', marginBottom: '50px' }}
             />
             <div>
-                <h3>Nội dung đã nhập:</h3>
+                <h3>Content da nhap:</h3>
                 <div dangerouslySetInnerHTML={{ __html: content }} />
             </div>
         </div>
